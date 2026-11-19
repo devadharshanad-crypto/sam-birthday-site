@@ -86,8 +86,8 @@ export const BIRTHDAY_DATA: BirthdayData = {
       "Today is all about you. A little collection of memories, love, and surprises from everyone who makes your life special.",
     personalTagline: "The one and only legend, joy-spreader, and master of unforgettable moments.",
     // Den's face used for the Flappy Bird game character!
-    // Replace this URL with any image path, e.g. "/den-face.png" or your real photo!
-    avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=80",
+    // Replace this with your real photo, e.g. "/den.jpg" in public/ or any image URL!
+    avatarUrl: "/den-avatar.svg",
   },
 
   giftScreen: {
