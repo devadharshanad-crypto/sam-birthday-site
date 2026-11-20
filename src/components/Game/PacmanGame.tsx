@@ -106,6 +106,7 @@ interface FriendGhost {
   personality: 'chaser' | 'ambusher' | 'flanker' | 'wildcard';
   isScared: boolean;
   isEaten: boolean;
+  eatenTimer: number;
 }
 
 export const PacmanGame: React.FC = () => {
@@ -181,6 +182,7 @@ export const PacmanGame: React.FC = () => {
       personality: 'chaser',
       isScared: false,
       isEaten: false,
+      eatenTimer: 0,
     },
     {
       id: 'harshini',
@@ -198,10 +200,12 @@ export const PacmanGame: React.FC = () => {
       personality: 'ambusher',
       isScared: false,
       isEaten: false,
+      eatenTimer: 0,
     },
   ]);
 
   const powerCakeTimerRef = useRef<number>(0);
+  const deathFreezeTimerRef = useRef<number>(0);
   const frameIdRef = useRef<number>(0);
   const gameStateRef = useRef<'idle' | 'playing' | 'gameover' | 'victory'>('idle');
 
@@ -269,7 +273,10 @@ export const PacmanGame: React.FC = () => {
       f.speed = 0.038 + Math.min(newRound * 0.002, 0.012);
       f.isScared = false;
       f.isEaten = false;
+      f.eatenTimer = 0;
     });
+
+    deathFreezeTimerRef.current = 0;
 
     const modifiers = [
       'Warm-Up Round ✨',
@@ -403,99 +410,133 @@ export const PacmanGame: React.FC = () => {
 
         // 2. PLAYER TILE-TO-TILE ADVANCEMENT (NEVER CUTS CORNERS)
         if (gameStateRef.current === 'playing') {
-          const p = playerRef.current;
+          // Check death freeze / hit pause
+          if (deathFreezeTimerRef.current > 0) {
+            if (Date.now() >= deathFreezeTimerRef.current) {
+              // Hit pause finished: reset positions cleanly and resume action
+              deathFreezeTimerRef.current = 0;
+              playerRef.current.x = 9;
+              playerRef.current.y = 16;
+              playerRef.current.tileX = 9;
+              playerRef.current.tileY = 16;
+              playerRef.current.targetTileX = 9;
+              playerRef.current.targetTileY = 16;
+              playerRef.current.dirX = 0;
+              playerRef.current.dirY = 0;
+              playerRef.current.nextDirX = 0;
+              playerRef.current.nextDirY = 0;
 
-          // Instant Reverse Direction Check
-          if (p.nextDirX === -p.dirX && p.nextDirY === -p.dirY && (p.nextDirX !== 0 || p.nextDirY !== 0)) {
-            p.dirX = p.nextDirX;
-            p.dirY = p.nextDirY;
-            p.nextDirX = 0;
-            p.nextDirY = 0;
-            const tempX = p.tileX;
-            const tempY = p.tileY;
-            p.tileX = p.targetTileX;
-            p.tileY = p.targetTileY;
-            p.targetTileX = tempX;
-            p.targetTileY = tempY;
-          }
-
-          // If at target tile, choose next tile
-          if (p.tileX === p.targetTileX && p.tileY === p.targetTileY) {
-            // Check queued direction first
-            if (p.nextDirX !== 0 || p.nextDirY !== 0) {
-              const checkX = (p.tileX + p.nextDirX + cols) % cols;
-              const checkY = p.tileY + p.nextDirY;
-              if (!isWall(checkX, checkY)) {
-                p.dirX = p.nextDirX;
-                p.dirY = p.nextDirY;
-                p.nextDirX = 0;
-                p.nextDirY = 0;
-              }
+              friendsRef.current.forEach((fr, idx) => {
+                const sx = idx === 0 ? 9 : 8;
+                fr.x = sx;
+                fr.y = 8;
+                fr.tileX = sx;
+                fr.tileY = 8;
+                fr.targetTileX = sx;
+                fr.targetTileY = 8;
+                fr.dirX = idx === 0 ? -1 : 1;
+                fr.dirY = 0;
+                fr.isScared = false;
+                fr.isEaten = false;
+                fr.eatenTimer = 0;
+              });
             }
+          } else {
+            // Normal Player Advancement when not frozen
+            const p = playerRef.current;
 
-            // Move in current direction if open
-            if (p.dirX !== 0 || p.dirY !== 0) {
-              const nextTileX = (p.tileX + p.dirX + cols) % cols;
-              const nextTileY = p.tileY + p.dirY;
-              if (!isWall(nextTileX, nextTileY)) {
-                p.targetTileX = nextTileX;
-                p.targetTileY = nextTileY;
-              } else {
-                p.dirX = 0;
-                p.dirY = 0; // Stopped at wall
-              }
-            }
-          }
-
-          // Advance towards target tile
-          if (p.tileX !== p.targetTileX || p.tileY !== p.targetTileY) {
-            const dx = p.targetTileX - p.x;
-            const dy = p.targetTileY - p.y;
-            const dist = Math.hypot(dx, dy);
-
-            if (dist <= p.speed || dist > 2) {
-              // Reached target tile (or wrapped around tunnel)
-              p.x = p.targetTileX;
-              p.y = p.targetTileY;
+            // Instant Reverse Direction Check
+            if (p.nextDirX === -p.dirX && p.nextDirY === -p.dirY && (p.nextDirX !== 0 || p.nextDirY !== 0)) {
+              p.dirX = p.nextDirX;
+              p.dirY = p.nextDirY;
+              p.nextDirX = 0;
+              p.nextDirY = 0;
+              const tempX = p.tileX;
+              const tempY = p.tileY;
               p.tileX = p.targetTileX;
               p.tileY = p.targetTileY;
+              p.targetTileX = tempX;
+              p.targetTileY = tempY;
+            }
 
-              // Eat items on newly reached tile
-              if (grid[p.tileY]?.[p.tileX] === 2) {
-                grid[p.tileY][p.tileX] = 0;
-                dotsRemainingRef.current -= 1;
-                setScore((s) => s + 10);
-                soundEffects.playChompSound();
-              } else if (grid[p.tileY]?.[p.tileX] === 3) {
-                grid[p.tileY][p.tileX] = 0;
-                dotsRemainingRef.current -= 1;
-                setScore((s) => s + 50);
-                soundEffects.playPowerPelletSound();
-                powerCakeTimerRef.current = Date.now() + 8000;
-                friendsRef.current.forEach((f) => {
-                  if (!f.isEaten) f.isScared = true;
-                });
-                setBonusNotification('🎉 Sugar Rush! Tag your friends!');
-                setTimeout(() => setBonusNotification(null), 2500);
-              } else if (grid[p.tileY]?.[p.tileX] === 6) {
-                grid[p.tileY][p.tileX] = 0;
-                setScore((s) => s + 150);
-                soundEffects.playPointSound();
-                firePaperTearParticles(0.5, 0.5);
-                setBonusNotification('🧁 Bonus Cupcake! +150');
-                setTimeout(() => setBonusNotification(null), 2000);
+            // If at target tile, choose next tile
+            if (p.tileX === p.targetTileX && p.tileY === p.targetTileY) {
+              // Check queued direction first
+              if (p.nextDirX !== 0 || p.nextDirY !== 0) {
+                const checkX = (p.tileX + p.nextDirX + cols) % cols;
+                const checkY = p.tileY + p.nextDirY;
+                if (!isWall(checkX, checkY)) {
+                  p.dirX = p.nextDirX;
+                  p.dirY = p.nextDirY;
+                  p.nextDirX = 0;
+                  p.nextDirY = 0;
+                }
               }
 
-              // Check round win
-              if (dotsRemainingRef.current <= 0) {
-                setGameState('victory');
-                gameStateRef.current = 'victory';
-                soundEffects.playLevelWinSound();
-                fireGrandBirthdayConfetti();
+              // Move in current direction if open
+              if (p.dirX !== 0 || p.dirY !== 0) {
+                const nextTileX = (p.tileX + p.dirX + cols) % cols;
+                const nextTileY = p.tileY + p.dirY;
+                if (!isWall(nextTileX, nextTileY)) {
+                  p.targetTileX = nextTileX;
+                  p.targetTileY = nextTileY;
+                } else {
+                  p.dirX = 0;
+                  p.dirY = 0; // Stopped at wall
+                }
               }
-            } else {
-              p.x += (dx / dist) * p.speed;
-              p.y += (dy / dist) * p.speed;
+            }
+
+            // Advance towards target tile
+            if (p.tileX !== p.targetTileX || p.tileY !== p.targetTileY) {
+              const dx = p.targetTileX - p.x;
+              const dy = p.targetTileY - p.y;
+              const dist = Math.hypot(dx, dy);
+
+              if (dist <= p.speed || dist > 2) {
+                // Reached target tile (or wrapped around tunnel)
+                p.x = p.targetTileX;
+                p.y = p.targetTileY;
+                p.tileX = p.targetTileX;
+                p.tileY = p.targetTileY;
+
+                // Eat items on newly reached tile
+                if (grid[p.tileY]?.[p.tileX] === 2) {
+                  grid[p.tileY][p.tileX] = 0;
+                  dotsRemainingRef.current -= 1;
+                  setScore((s) => s + 10);
+                  soundEffects.playChompSound();
+                } else if (grid[p.tileY]?.[p.tileX] === 3) {
+                  grid[p.tileY][p.tileX] = 0;
+                  dotsRemainingRef.current -= 1;
+                  setScore((s) => s + 50);
+                  soundEffects.playPowerPelletSound();
+                  powerCakeTimerRef.current = Date.now() + 8000;
+                  friendsRef.current.forEach((f) => {
+                    if (!f.isEaten) f.isScared = true;
+                  });
+                  setBonusNotification('🎉 Sugar Rush! Tag your friends!');
+                  setTimeout(() => setBonusNotification(null), 2500);
+                } else if (grid[p.tileY]?.[p.tileX] === 6) {
+                  grid[p.tileY][p.tileX] = 0;
+                  setScore((s) => s + 150);
+                  soundEffects.playPointSound();
+                  firePaperTearParticles(0.5, 0.5);
+                  setBonusNotification('🧁 Bonus Cupcake! +150');
+                  setTimeout(() => setBonusNotification(null), 2000);
+                }
+
+                // Check round win
+                if (dotsRemainingRef.current <= 0) {
+                  setGameState('victory');
+                  gameStateRef.current = 'victory';
+                  soundEffects.playLevelWinSound();
+                  fireGrandBirthdayConfetti();
+                }
+              } else {
+                p.x += (dx / dist) * p.speed;
+                p.y += (dy / dist) * p.speed;
+              }
             }
           }
 
@@ -508,6 +549,7 @@ export const PacmanGame: React.FC = () => {
               setScaredTimeLeft(0);
               friendsRef.current.forEach((f) => {
                 f.isScared = false;
+                f.isEaten = false; // Restore active threat immediately!
               });
             }
           }
@@ -530,6 +572,20 @@ export const PacmanGame: React.FC = () => {
 
         p.mouthAngle += 0.08 * p.mouthDir;
         if (p.mouthAngle > 0.45 || p.mouthAngle < 0.05) p.mouthDir *= -1;
+
+        // Hit / Caught Animation if death freeze is active
+        if (deathFreezeTimerRef.current > 0) {
+          ctx.save();
+          const flash = Math.floor(Date.now() / 80) % 2 === 0;
+          ctx.shadowColor = '#ef4444';
+          ctx.shadowBlur = 18;
+          ctx.strokeStyle = flash ? '#ef4444' : '#f59e0b';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius + 3, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
 
         // Sugar Rush glowing aura
         if (powerCakeTimerRef.current > 0) {
@@ -611,158 +667,178 @@ export const PacmanGame: React.FC = () => {
         const friends = friendsRef.current;
         friends.forEach((f) => {
           if (gameStateRef.current === 'playing') {
-            const currentSpeed = f.isScared ? 0.024 : f.speed;
+            // Check ghost revival if recovery timer elapsed
+            if (f.isEaten && Date.now() > f.eatenTimer) {
+              f.isEaten = false;
+              f.isScared = powerCakeTimerRef.current > 0;
+            }
 
-            // When friend reaches target tile, choose next tile from available corridors
-            if (f.tileX === f.targetTileX && f.tileY === f.targetTileY) {
-              // Available moves from (tileX, tileY)
-              const moves = [
-                { dx: 0, dy: -1 },
-                { dx: 0, dy: 1 },
-                { dx: -1, dy: 0 },
-                { dx: 1, dy: 0 },
-              ].filter((m) => {
-                const nextX = (f.tileX + m.dx + cols) % cols;
-                const nextY = f.tileY + m.dy;
-                // Never hit a wall!
-                if (isWall(nextX, nextY)) return false;
-                // Exclude 180-degree reverse unless dead end
-                if (m.dx === -f.dirX && m.dy === -f.dirY) return false;
-                return true;
-              });
+            // Only advance friends if not frozen in death animation
+            if (deathFreezeTimerRef.current === 0) {
+              const currentSpeed = f.isScared ? 0.024 : f.speed;
 
-              // Fallback for dead ends: allow reverse
-              const validMoves =
-                moves.length > 0
-                  ? moves
-                  : [
-                      { dx: -f.dirX, dy: -f.dirY },
-                    ].filter((m) => !isWall((f.tileX + m.dx + cols) % cols, f.tileY + m.dy));
-
-              if (validMoves.length > 0) {
-                // Calculate target tile according to friend personality
-                let targetX = p.tileX;
-                let targetY = p.tileY;
-
-                if (f.isScared) {
-                  // Run away from Den in Sugar Rush mode!
-                  targetX = (cols - 1 - p.tileX);
-                  targetY = (rows - 1 - p.tileY);
-                } else if (f.personality === 'ambusher') {
-                  // Harshini anticipates Den's path (4 tiles ahead)
-                  targetX = (p.tileX + p.dirX * 4 + cols) % cols;
-                  targetY = p.tileY + p.dirY * 4;
-                } else {
-                  // Deva persistently chases Den's trail
-                  targetX = p.tileX;
-                  targetY = p.tileY;
-                }
-
-                // Choose valid move that minimizes distance to target
-                let bestMove = validMoves[0];
-                let bestDist = Infinity;
-                validMoves.forEach((m) => {
-                  const nx = (f.tileX + m.dx + cols) % cols;
-                  const ny = f.tileY + m.dy;
-                  const d = Math.hypot(nx - targetX, ny - targetY);
-                  if (d < bestDist) {
-                    bestDist = d;
-                    bestMove = m;
-                  }
+              // When friend reaches target tile, choose next tile from available corridors
+              if (f.tileX === f.targetTileX && f.tileY === f.targetTileY) {
+                // Available moves from (tileX, tileY)
+                const moves = [
+                  { dx: 0, dy: -1 },
+                  { dx: 0, dy: 1 },
+                  { dx: -1, dy: 0 },
+                  { dx: 1, dy: 0 },
+                ].filter((m) => {
+                  const nextX = (f.tileX + m.dx + cols) % cols;
+                  const nextY = f.tileY + m.dy;
+                  // Never hit a wall!
+                  if (isWall(nextX, nextY)) return false;
+                  // Exclude 180-degree reverse unless dead end
+                  if (m.dx === -f.dirX && m.dy === -f.dirY) return false;
+                  return true;
                 });
 
-                f.dirX = bestMove.dx;
-                f.dirY = bestMove.dy;
-                f.targetTileX = (f.tileX + f.dirX + cols) % cols;
-                f.targetTileY = f.tileY + f.dirY;
-              }
-            }
+                // Fallback for dead ends: allow reverse
+                const validMoves =
+                  moves.length > 0
+                    ? moves
+                    : [
+                        { dx: -f.dirX, dy: -f.dirY },
+                      ].filter((m) => !isWall((f.tileX + m.dx + cols) % cols, f.tileY + m.dy));
 
-            // Advance friend smoothly along corridor towards target tile
-            if (f.tileX !== f.targetTileX || f.tileY !== f.targetTileY) {
-              const dx = f.targetTileX - f.x;
-              const dy = f.targetTileY - f.y;
-              const dist = Math.hypot(dx, dy);
+                if (validMoves.length > 0) {
+                  // Calculate target tile according to friend personality
+                  let targetX = p.tileX;
+                  let targetY = p.tileY;
 
-              if (dist <= currentSpeed || dist > 2) {
-                f.x = f.targetTileX;
-                f.y = f.targetTileY;
-                f.tileX = f.targetTileX;
-                f.tileY = f.targetTileY;
-              } else {
-                f.x += (dx / dist) * currentSpeed;
-                f.y += (dy / dist) * currentSpeed;
-              }
-            }
-
-            // Collision check with Den
-            const distToPlayer = Math.hypot(f.x - p.x, f.y - p.y);
-            if (distToPlayer < 0.7) {
-              if (f.isScared && !f.isEaten) {
-                // Den tags friend!
-                f.isEaten = true;
-                f.isScared = false;
-                f.x = f.name === 'Deva' ? 9 : 8;
-                f.y = 8;
-                f.tileX = f.x;
-                f.tileY = 8;
-                f.targetTileX = f.x;
-                f.targetTileY = 8;
-                setScore((s) => s + 200);
-                soundEffects.playGhostEatSound();
-                fireHeartBurst(0.5, 0.4);
-                setBonusNotification(`✨ Den tagged ${f.name}! +200`);
-                const catchPhrases = [
-                  `You caught me, Den! 🎉`,
-                  `Sugar rush too strong! ⚡`,
-                  `Happy Birthday, Queen! 🎂`,
-                ];
-                const text = catchPhrases[Math.floor(Math.random() * catchPhrases.length)];
-                setActiveSpeech({ name: f.name, text });
-                setTimeout(() => setBonusNotification(null), 2000);
-                setTimeout(() => setActiveSpeech(null), 2500);
-              } else if (!f.isScared && !f.isEaten) {
-                // Den caught by Deva or Harshini
-                soundEffects.playPacDeathSound();
-                const hugPhrases = [
-                  `Group hug, Den! ❤️`,
-                  `Happy Birthday, Den! 🎂`,
-                  `Gotcha, Birthday Queen! ✨`,
-                ];
-                const text = hugPhrases[Math.floor(Math.random() * hugPhrases.length)];
-                setActiveSpeech({ name: f.name, text });
-                setTimeout(() => setActiveSpeech(null), 2500);
-
-                setLives((l) => {
-                  const remaining = l - 1;
-                  if (remaining <= 0) {
-                    setGameState('gameover');
-                    gameStateRef.current = 'gameover';
+                  if (f.isScared) {
+                    // Run away from Den in Sugar Rush mode!
+                    targetX = (cols - 1 - p.tileX);
+                    targetY = (rows - 1 - p.tileY);
+                  } else if (f.personality === 'ambusher') {
+                    // Harshini anticipates Den's path (4 tiles ahead)
+                    targetX = (p.tileX + p.dirX * 4 + cols) % cols;
+                    targetY = p.tileY + p.dirY * 4;
                   } else {
-                    // Reset to start positions cleanly
-                    playerRef.current.x = 9;
-                    playerRef.current.y = 16;
-                    playerRef.current.tileX = 9;
-                    playerRef.current.tileY = 16;
-                    playerRef.current.targetTileX = 9;
-                    playerRef.current.targetTileY = 16;
-                    playerRef.current.dirX = 0;
-                    playerRef.current.dirY = 0;
-
-                    friendsRef.current.forEach((fr, idx) => {
-                      const sx = idx === 0 ? 9 : 8;
-                      fr.x = sx;
-                      fr.y = 8;
-                      fr.tileX = sx;
-                      fr.tileY = 8;
-                      fr.targetTileX = sx;
-                      fr.targetTileY = 8;
-                      fr.dirX = idx === 0 ? -1 : 1;
-                      fr.dirY = 0;
-                    });
+                    // Deva persistently chases Den's trail
+                    targetX = p.tileX;
+                    targetY = p.tileY;
                   }
-                  return remaining;
-                });
+
+                  // Choose valid move that minimizes distance to target
+                  let bestMove = validMoves[0];
+                  let bestDist = Infinity;
+                  validMoves.forEach((m) => {
+                    const nx = (f.tileX + m.dx + cols) % cols;
+                    const ny = f.tileY + m.dy;
+                    const d = Math.hypot(nx - targetX, ny - targetY);
+                    if (d < bestDist) {
+                      bestDist = d;
+                      bestMove = m;
+                    }
+                  });
+
+                  f.dirX = bestMove.dx;
+                  f.dirY = bestMove.dy;
+                  f.targetTileX = (f.tileX + f.dirX + cols) % cols;
+                  f.targetTileY = f.tileY + f.dirY;
+                }
+              }
+
+              // Advance friend smoothly along corridor towards target tile
+              if (f.tileX !== f.targetTileX || f.tileY !== f.targetTileY) {
+                const dx = f.targetTileX - f.x;
+                const dy = f.targetTileY - f.y;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist <= currentSpeed || dist > 2) {
+                  f.x = f.targetTileX;
+                  f.y = f.targetTileY;
+                  f.tileX = f.targetTileX;
+                  f.tileY = f.targetTileY;
+                } else {
+                  f.x += (dx / dist) * currentSpeed;
+                  f.y += (dy / dist) * currentSpeed;
+                }
+              }
+
+              // ==============================================================
+              // MULTI-LAYER AIRTIGHT COLLISION DETECTION (NEVER MISSES)
+              // ==============================================================
+              // 1. Calculate distance with tunnel wrapping
+              let cdx = Math.abs(f.x - p.x);
+              if (p.tileY === 8 || p.tileY === 10 || p.tileY === 12) {
+                cdx = Math.min(cdx, cols - cdx);
+              }
+              const cdy = Math.abs(f.y - p.y);
+              const distToPlayer = Math.hypot(cdx, cdy);
+
+              // 2. Direct radius proximity overlap (circles are ~10px + 9px = 19px ~= 0.86 tiles)
+              const circleOverlap = distToPlayer < 0.95;
+
+              // 3. Same corridor tile occupancy
+              const sameTileOverlap =
+                (p.tileX === f.tileX && p.tileY === f.tileY && distToPlayer < 1.25) ||
+                (Math.round(p.x) === Math.round(f.x) && Math.round(p.y) === Math.round(f.y) && distToPlayer < 1.15);
+
+              // 4. Head-on corridor crossing (entities passing each other in opposite directions)
+              const headOnHorizontal =
+                Math.abs(p.y - f.y) < 0.45 &&
+                ((p.dirX !== 0 && f.dirX === -p.dirX && cdx < 1.2) ||
+                 (p.tileX === f.targetTileX && p.targetTileX === f.tileX && p.tileY === f.tileY));
+
+              const headOnVertical =
+                Math.abs(p.x - f.x) < 0.45 &&
+                ((p.dirY !== 0 && f.dirY === -p.dirY && cdy < 1.2) ||
+                 (p.tileY === f.targetTileY && p.targetTileY === f.tileY && p.tileX === f.tileX));
+
+              const isColliding = circleOverlap || sameTileOverlap || headOnHorizontal || headOnVertical;
+
+              if (isColliding) {
+                if (f.isScared && !f.isEaten) {
+                  // Den tags friend in Sugar Rush mode!
+                  f.isEaten = true;
+                  f.isScared = false;
+                  f.eatenTimer = Date.now() + 3000; // Recovers after 3 seconds
+                  f.x = f.name === 'Deva' ? 9 : 8;
+                  f.y = 8;
+                  f.tileX = Math.round(f.x);
+                  f.tileY = 8;
+                  f.targetTileX = f.tileX;
+                  f.targetTileY = 8;
+                  setScore((s) => s + 200);
+                  soundEffects.playGhostEatSound();
+                  fireHeartBurst(0.5, 0.4);
+                  setBonusNotification(`✨ Den tagged ${f.name}! +200`);
+                  const catchPhrases = [
+                    `You caught me, Den! 🎉`,
+                    `Sugar rush too strong! ⚡`,
+                    `Happy Birthday, Queen! 🎂`,
+                  ];
+                  const text = catchPhrases[Math.floor(Math.random() * catchPhrases.length)];
+                  setActiveSpeech({ name: f.name, text });
+                  setTimeout(() => setBonusNotification(null), 2000);
+                  setTimeout(() => setActiveSpeech(null), 2500);
+                } else if (!f.isScared && !f.isEaten) {
+                  // Den caught by friend (Deva or Harshini)
+                  soundEffects.playPacDeathSound();
+                  deathFreezeTimerRef.current = Date.now() + 900; // 900ms visual hit pause
+
+                  const hugPhrases = [
+                    `Group hug, Den! ❤️`,
+                    `Happy Birthday, Den! 🎂`,
+                    `Gotcha, Birthday Queen! ✨`,
+                  ];
+                  const text = hugPhrases[Math.floor(Math.random() * hugPhrases.length)];
+                  setActiveSpeech({ name: f.name, text });
+                  setTimeout(() => setActiveSpeech(null), 2500);
+
+                  setLives((l) => {
+                    const remaining = l - 1;
+                    if (remaining <= 0) {
+                      setGameState('gameover');
+                      gameStateRef.current = 'gameover';
+                    }
+                    return remaining;
+                  });
+                }
               }
             }
           }
@@ -773,6 +849,22 @@ export const PacmanGame: React.FC = () => {
 
           ctx.save();
           ctx.translate(gx, gy);
+
+          // If friend is eaten, draw only retro floating eyes returning to home base
+          if (f.isEaten) {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-3, -2, 3.5, 0, Math.PI * 2);
+            ctx.arc(3, -2, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(-3 + f.dirX * 1.5, -2 + f.dirY * 1.5, 1.8, 0, Math.PI * 2);
+            ctx.arc(3 + f.dirX * 1.5, -2 + f.dirY * 1.5, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            return;
+          }
 
           // Body Color
           ctx.fillStyle = f.isScared
