@@ -105,8 +105,8 @@ export const BIRTHDAY_DATA: BirthdayData = {
   },
 
   gallery: {
-    heading: "Three Little Moments, One Special Person ❤️",
-    subheading: "A snapshot of joy, laughter, and everything that makes you extraordinary.",
+    heading: "Favorite Memories with Sam ❤️",
+    subheading: "A scrapbook of cherished moments with Samyuktha. Add your own favorite photo with Sam and write anything!",
     photos: [
       {
         id: "img-1",
@@ -147,8 +147,8 @@ export const BIRTHDAY_DATA: BirthdayData = {
   },
 
   messagesSection: {
-    heading: "Little Messages, A Lot of Love",
-    subheading: "Personal birthday messages from everyone celebrating you today...",
+    heading: "Secret Letters to Sam 💌",
+    subheading: "Personal birthday letters from friends celebrating Sam. Tap any envelope to break the seal and read!",
     friends: [
       {
         id: "msg-1",

@@ -1,17 +1,102 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Sparkles, X, Heart, HeartHandshake } from 'lucide-react';
+import { Mail, Sparkles, X, Heart, HeartHandshake, Plus, Send, RotateCcw } from 'lucide-react';
 import { BIRTHDAY_DATA } from '../../config/birthdayData';
 import type { FriendMessage } from '../../config/birthdayData';
 import { EnvelopeCard } from './EnvelopeCard';
 import { soundEffects } from '../../utils/soundEffects';
-import { fireHeartBurst } from '../../utils/confetti';
+import { fireHeartBurst, fireGrandBirthdayConfetti } from '../../utils/confetti';
+
+const ENVELOPE_THEMES = [
+  {
+    name: 'Rose Love',
+    sealIcon: '❤️',
+    color: {
+      bg: 'from-rose-100 to-pink-200',
+      border: 'border-rose-300',
+      accent: 'text-rose-700',
+      flap: 'bg-rose-200',
+      seal: 'bg-rose-600',
+      sealIcon: '❤️',
+    },
+  },
+  {
+    name: 'Royal Gold',
+    sealIcon: '👑',
+    color: {
+      bg: 'from-amber-100 to-yellow-200',
+      border: 'border-amber-300',
+      accent: 'text-amber-800',
+      flap: 'bg-amber-200',
+      seal: 'bg-amber-600',
+      sealIcon: '👑',
+    },
+  },
+  {
+    name: 'Starry Purple',
+    sealIcon: '✨',
+    color: {
+      bg: 'from-purple-100 to-indigo-200',
+      border: 'border-purple-300',
+      accent: 'text-purple-800',
+      flap: 'bg-purple-200',
+      seal: 'bg-purple-600',
+      sealIcon: '✨',
+    },
+  },
+  {
+    name: 'Lucky Emerald',
+    sealIcon: '🍀',
+    color: {
+      bg: 'from-emerald-100 to-teal-200',
+      border: 'border-emerald-300',
+      accent: 'text-emerald-800',
+      flap: 'bg-emerald-200',
+      seal: 'bg-emerald-600',
+      sealIcon: '🍀',
+    },
+  },
+  {
+    name: 'Sky Blue',
+    sealIcon: '💌',
+    color: {
+      bg: 'from-sky-100 to-cyan-200',
+      border: 'border-sky-300',
+      accent: 'text-sky-800',
+      flap: 'bg-sky-200',
+      seal: 'bg-sky-600',
+      sealIcon: '💌',
+    },
+  },
+];
 
 export const BirthdayMessageGallery: React.FC = () => {
   const [activeMessage, setActiveMessage] = useState<FriendMessage | null>(null);
   const [openedIds, setOpenedIds] = useState<Set<string>>(new Set());
 
-  const friends = BIRTHDAY_DATA.messagesSection.friends;
+  // Interactive Friends Letters with LocalStorage Persistence
+  const [friends, setFriends] = useState<FriendMessage[]>(() => {
+    try {
+      const saved = localStorage.getItem('sam_secret_letters');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {}
+    return BIRTHDAY_DATA.messagesSection.friends;
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('sam_secret_letters', JSON.stringify(friends));
+    } catch {}
+  }, [friends]);
+
+  // Modal State for Adding a New Letter
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [senderName, setSenderName] = useState('');
+  const [messageText, setMessageText] = useState('');
+  const [selectedThemeIndex, setSelectedThemeIndex] = useState(0);
 
   const handleOpenEnvelope = (friend: FriendMessage) => {
     setActiveMessage(friend);
@@ -26,10 +111,56 @@ export const BirthdayMessageGallery: React.FC = () => {
     setActiveMessage(null);
   };
 
+  const handleDeleteLetter = (id: string) => {
+    if (window.confirm('Remove this secret letter from the gallery?')) {
+      setFriends((prev) => prev.filter((f) => f.id !== id));
+      setOpenedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+      soundEffects.playPointSound();
+    }
+  };
+
+  const handleRestoreDefaults = () => {
+    if (window.confirm('Restore original letters from Deva & Harshini?')) {
+      setFriends(BIRTHDAY_DATA.messagesSection.friends);
+      try {
+        localStorage.removeItem('sam_secret_letters');
+      } catch {}
+      soundEffects.playConfettiPop();
+    }
+  };
+
+  const handleAddLetterSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!senderName.trim() || !messageText.trim()) return;
+
+    const theme = ENVELOPE_THEMES[selectedThemeIndex] || ENVELOPE_THEMES[0];
+    const newLetter: FriendMessage = {
+      id: `letter-${Date.now()}`,
+      senderName: senderName.trim(),
+      relationship: '',
+      previewHint: 'Birthday message inside ✨',
+      message: messageText.trim(),
+      envelopeColor: theme.color,
+      signature: `— ${senderName.trim()}`,
+      date: 'Just now',
+    };
+
+    setFriends((prev) => [newLetter, ...prev]);
+    setIsAddModalOpen(false);
+    setSenderName('');
+    setMessageText('');
+    soundEffects.playEnvelopeOpenSound();
+    fireGrandBirthdayConfetti();
+  };
+
   return (
     <section id="messages" className="relative py-24 px-4 max-w-6xl mx-auto">
       {/* Section Header */}
-      <div className="text-center max-w-2xl mx-auto mb-14">
+      <div className="text-center max-w-2xl mx-auto mb-12">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-900 border border-rose-300 text-xs font-semibold uppercase tracking-wider mb-3">
           <Mail className="w-3.5 h-3.5 text-rose-600" />
           <span>Chapter 2: Secret Letters</span>
@@ -41,34 +172,192 @@ export const BirthdayMessageGallery: React.FC = () => {
           {BIRTHDAY_DATA.messagesSection.subheading}
         </p>
 
-        {/* Counter showing how many messages Den has opened */}
-        <div className="mt-6 inline-flex items-center gap-3 bg-white/80 backdrop-blur-md px-5 py-2 rounded-full border border-stone-200 shadow-xs">
-          <HeartHandshake className="w-4 h-4 text-rose-500" />
-          <span className="text-xs sm:text-sm font-semibold text-stone-700">
-            Opened {openedIds.size} of {friends.length} secret letters
-          </span>
-          {/* Progress bar */}
-          <div className="w-20 h-2 bg-stone-100 rounded-full overflow-hidden border border-stone-200">
-            <div
-              className="h-full bg-gradient-to-r from-rose-500 to-amber-500 transition-all duration-500 rounded-full"
-              style={{ width: `${(openedIds.size / friends.length) * 100}%` }}
-            />
+        {/* Action Controls: Add Letter & Counter */}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => setIsAddModalOpen(true)}
+            className="px-6 py-2.5 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg flex items-center gap-2 cursor-pointer"
+          >
+            <Plus className="w-4 h-4 stroke-[2.5]" />
+            <span>Write a Secret Letter to Sam ✉️✨</span>
+          </motion.button>
+
+          {/* Counter showing how many messages Sam has opened */}
+          <div className="inline-flex items-center gap-3 bg-white/90 backdrop-blur-md px-5 py-2 rounded-full border border-stone-200 shadow-xs">
+            <HeartHandshake className="w-4 h-4 text-rose-500" />
+            <span className="text-xs sm:text-sm font-semibold text-stone-700">
+              Opened {openedIds.size} of {friends.length} secret letters
+            </span>
+            {/* Progress bar */}
+            <div className="w-20 h-2 bg-stone-100 rounded-full overflow-hidden border border-stone-200">
+              <div
+                className="h-full bg-gradient-to-r from-rose-500 to-amber-500 transition-all duration-500 rounded-full"
+                style={{ width: `${friends.length > 0 ? (openedIds.size / friends.length) * 100 : 0}%` }}
+              />
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Grid of Sealed Envelopes */}
-      <div className={`grid grid-cols-1 ${friends.length === 2 ? 'sm:grid-cols-2 max-w-2xl mx-auto' : friends.length === 3 ? 'sm:grid-cols-3 max-w-5xl mx-auto' : 'sm:grid-cols-2 lg:grid-cols-4'} gap-6 sm:gap-8`}>
-        {friends.map((friend: FriendMessage, index: number) => (
-          <EnvelopeCard
-            key={friend.id}
-            friend={friend}
-            isOpened={openedIds.has(friend.id)}
-            onOpen={() => handleOpenEnvelope(friend)}
-            index={index}
-          />
-        ))}
-      </div>
+      {/* Empty State when all letters are deleted */}
+      {friends.length === 0 ? (
+        <div className="text-center py-16 px-4 bg-white/70 backdrop-blur-sm rounded-3xl border border-dashed border-rose-200 max-w-xl mx-auto shadow-sm">
+          <Mail className="w-12 h-12 text-rose-300 mx-auto mb-3" />
+          <h3 className="font-['Playfair_Display',serif] text-xl font-bold text-stone-800">
+            No Secret Letters Yet!
+          </h3>
+          <p className="text-xs sm:text-sm text-stone-500 mt-1 mb-5">
+            Be the first friend to leave a sealed birthday letter for Sam.
+          </p>
+          <div className="flex items-center justify-center gap-3">
+            <button
+              onClick={() => setIsAddModalOpen(true)}
+              className="px-5 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow cursor-pointer flex items-center gap-1.5"
+            >
+              <Plus className="w-3.5 h-3.5" /> Write First Letter
+            </button>
+            <button
+              onClick={handleRestoreDefaults}
+              className="px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-xs border border-stone-300 cursor-pointer flex items-center gap-1.5"
+            >
+              <RotateCcw className="w-3.5 h-3.5" /> Restore Defaults
+            </button>
+          </div>
+        </div>
+      ) : (
+        /* Grid of Sealed Envelopes */
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8 max-w-6xl mx-auto">
+          {friends.map((friend: FriendMessage, index: number) => (
+            <EnvelopeCard
+              key={friend.id}
+              friend={friend}
+              isOpened={openedIds.has(friend.id)}
+              onOpen={() => handleOpenEnvelope(friend)}
+              onDelete={handleDeleteLetter}
+              index={index}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* =========================================================================
+          MODAL: WRITE A NEW SECRET LETTER FOR SAM
+          ========================================================================= */}
+      <AnimatePresence>
+        {isAddModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsAddModalOpen(false)}
+            className="fixed inset-0 z-50 bg-stone-950/85 backdrop-blur-md p-4 flex items-center justify-center overflow-y-auto"
+          >
+            <motion.div
+              initial={{ scale: 0.9, y: 30 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.9, y: 30 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-lg w-full bg-white text-stone-900 rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-rose-200/90 overflow-hidden"
+            >
+              {/* Close Button */}
+              <button
+                onClick={() => setIsAddModalOpen(false)}
+                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center justify-center transition-all cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-2xl">✉️</span>
+                <h3 className="font-['Playfair_Display',serif] text-2xl font-black text-rose-950">
+                  Write a Secret Letter to Sam
+                </h3>
+              </div>
+              <p className="text-xs text-stone-500 mb-6">
+                Your letter will be sealed with a wax stamp and placed in Chapter 2 for Sam to open!
+              </p>
+
+              <form onSubmit={handleAddLetterSubmit} className="space-y-4">
+                {/* Sender Name */}
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Your Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Rahul, Priya, Ananya..."
+                    value={senderName}
+                    onChange={(e) => setSenderName(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-200 text-sm outline-none transition-all font-medium"
+                  />
+                </div>
+
+                {/* Envelope Color Theme Picker */}
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                    Choose Envelope Style & Wax Seal
+                  </label>
+                  <div className="grid grid-cols-5 gap-2">
+                    {ENVELOPE_THEMES.map((th, idx) => (
+                      <button
+                        type="button"
+                        key={th.name}
+                        onClick={() => setSelectedThemeIndex(idx)}
+                        className={`flex flex-col items-center justify-center p-2 rounded-xl border-2 transition-all cursor-pointer bg-gradient-to-br ${th.color.bg} ${
+                          selectedThemeIndex === idx
+                            ? 'border-rose-600 ring-2 ring-rose-300 scale-105 shadow-md'
+                            : 'border-transparent opacity-75 hover:opacity-100'
+                        }`}
+                      >
+                        <span className="text-lg">{th.sealIcon}</span>
+                        <span className="text-[9px] font-bold text-stone-700 mt-0.5 truncate max-w-full">
+                          {th.name.split(' ')[0]}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Letter Content Textarea */}
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Your Birthday Message *
+                  </label>
+                  <textarea
+                    required
+                    rows={5}
+                    placeholder="Dear Samyuktha, Wishing you the happiest birthday ever!..."
+                    value={messageText}
+                    onChange={(e) => setMessageText(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-200 text-sm outline-none transition-all leading-relaxed font-['Caveat',cursive] text-xl"
+                  />
+                </div>
+
+                {/* Submit & Cancel Buttons */}
+                <div className="pt-2 flex items-center justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setIsAddModalOpen(false)}
+                    className="px-4 py-2.5 rounded-full text-xs font-bold text-stone-600 hover:bg-stone-100 transition-all cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-6 py-2.5 rounded-full bg-gradient-to-r from-rose-600 to-amber-500 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 cursor-pointer hover:scale-105"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span>Seal & Deliver Letter ✨</span>
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* =========================================================================
           UNFOLDING LETTER MODAL

@@ -1,12 +1,13 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Mail, CheckCircle2 } from 'lucide-react';
+import { Mail, CheckCircle2, Trash2 } from 'lucide-react';
 import type { FriendMessage } from '../../config/birthdayData';
 
 interface EnvelopeCardProps {
   friend: FriendMessage;
   isOpened: boolean;
   onOpen: () => void;
+  onDelete?: (id: string) => void;
   index: number;
 }
 
@@ -14,6 +15,7 @@ export const EnvelopeCard: React.FC<EnvelopeCardProps> = ({
   friend,
   isOpened,
   onOpen,
+  onDelete,
   index,
 }) => {
   return (
@@ -32,6 +34,20 @@ export const EnvelopeCard: React.FC<EnvelopeCardProps> = ({
       >
         {/* Subtle envelope paper texture & angled flap shadows */}
         <div className="absolute top-0 left-0 right-0 h-1/2 bg-white/20 clip-envelope-flap pointer-events-none" />
+
+        {/* Delete / Trash Button in Top Left Corner */}
+        {onDelete && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(friend.id);
+            }}
+            title="Remove this letter"
+            className="absolute top-3 left-3 z-30 w-7 h-7 rounded-full bg-stone-900/60 hover:bg-rose-600 text-white flex items-center justify-center opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-all shadow-md cursor-pointer hover:scale-110 active:scale-95"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        )}
 
         {/* Envelope Stamp in top right corner */}
         <div className="absolute top-3.5 right-3.5 w-11 h-13 rounded border border-dashed border-stone-400 bg-white/80 flex flex-col items-center justify-center shadow-xs">

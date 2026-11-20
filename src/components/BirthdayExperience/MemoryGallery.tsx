@@ -1,20 +1,137 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, X, Heart, MapPin, Calendar, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
+import {
+  Sparkles,
+  X,
+  Heart,
+  MapPin,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+  Trash2,
+  Plus,
+  Upload,
+  Link as LinkIcon,
+  RotateCcw,
+  Camera,
+  Check,
+} from 'lucide-react';
 import { BIRTHDAY_DATA } from '../../config/birthdayData';
 import type { BirthdayPhoto } from '../../config/birthdayData';
 import { soundEffects } from '../../utils/soundEffects';
-import { firePaperTearParticles } from '../../utils/confetti';
+import { firePaperTearParticles, fireGrandBirthdayConfetti } from '../../utils/confetti';
+
+// Available decorative tape colors for scrapbook styling
+const TAPE_OPTIONS = [
+  { name: 'Royal Gold', color: 'rgba(251, 191, 36, 0.85)', border: '#f59e0b' },
+  { name: 'Rose Pink', color: 'rgba(244, 114, 182, 0.85)', border: '#ec4899' },
+  { name: 'Lavender', color: 'rgba(167, 139, 250, 0.85)', border: '#8b5cf6' },
+  { name: 'Emerald', color: 'rgba(52, 211, 153, 0.85)', border: '#10b981' },
+  { name: 'Sky Blue', color: 'rgba(56, 189, 248, 0.85)', border: '#0284c7' },
+];
+
+/**
+ * Compresses an uploaded image file into an optimized JPEG Data URL.
+ * Resizes large dimensions to max 1000px so it fits safely inside localStorage.
+ */
+const compressImageFile = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxDimension = 1000;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > maxDimension) {
+            height = Math.round((height * maxDimension) / width);
+            width = maxDimension;
+          }
+        } else {
+          if (height > maxDimension) {
+            width = Math.round((width * maxDimension) / height);
+            height = maxDimension;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        } else {
+          resolve(e.target?.result as string);
+        }
+      };
+      img.onerror = () => reject(new Error('Failed to load image for processing'));
+      img.src = e.target?.result as string;
+    };
+    reader.onerror = () => reject(new Error('Failed to read file'));
+    reader.readAsDataURL(file);
+  });
+};
 
 export const MemoryGallery: React.FC = () => {
-  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
-  const [likes, setLikes] = useState<Record<string, number>>({
-    'img-1': 12,
-    'img-2': 24,
-    'img-3': 18,
+  // Photos stored with LocalStorage persistence
+  const [photos, setPhotos] = useState<BirthdayPhoto[]>(() => {
+    try {
+      const saved = localStorage.getItem('sam_scrapbook_photos');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {}
+    return BIRTHDAY_DATA.gallery.photos;
   });
 
-  const photos = BIRTHDAY_DATA.gallery.photos;
+  // Sync photos to LocalStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem('sam_scrapbook_photos', JSON.stringify(photos));
+    } catch (err) {
+      console.warn('LocalStorage limit reached for scrapbook photos:', err);
+    }
+  }, [photos]);
+
+  // Likes counter per photo
+  const [likes, setLikes] = useState<Record<string, number>>(() => {
+    try {
+      const saved = localStorage.getItem('sam_scrapbook_likes');
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return {
+      'img-1': 18,
+      'img-2': 24,
+      'img-3': 16,
+    };
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('sam_scrapbook_likes', JSON.stringify(likes));
+    } catch {}
+  }, [likes]);
+
+  // Lightbox Modal state
+  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
+
+  // "Add Memory" Modal state
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [uploadMode, setUploadMode] = useState<'upload' | 'url'>('upload');
+  const [imagePreview, setImagePreview] = useState<string>('');
+  const [caption, setCaption] = useState('');
+  const [friendName, setFriendName] = useState('');
+  const [date, setDate] = useState('Special Memory');
+  const [location, setLocation] = useState('With Sam');
+  const [note, setNote] = useState('');
+  const [selectedTapeColor, setSelectedTapeColor] = useState(TAPE_OPTIONS[0].color);
+  const [isProcessingImage, setIsProcessingImage] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleOpenPhoto = (index: number) => {
     setSelectedPhotoIndex(index);
@@ -35,21 +152,104 @@ export const MemoryGallery: React.FC = () => {
 
   const handleNext = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (selectedPhotoIndex === null) return;
+    if (selectedPhotoIndex === null || photos.length === 0) return;
     setSelectedPhotoIndex((selectedPhotoIndex + 1) % photos.length);
   };
 
   const handlePrev = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (selectedPhotoIndex === null) return;
+    if (selectedPhotoIndex === null || photos.length === 0) return;
     setSelectedPhotoIndex((selectedPhotoIndex - 1 + photos.length) % photos.length);
+  };
+
+  // Delete / Trash a photo from the scrapbook
+  const handleDeletePhoto = (id: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    if (window.confirm('Remove this photo memory from the scrapbook?')) {
+      setPhotos((prev) => prev.filter((p) => p.id !== id));
+      if (selectedPhotoIndex !== null) {
+        setSelectedPhotoIndex(null);
+      }
+      soundEffects.playPointSound();
+    }
+  };
+
+  // Restore default original memories
+  const handleRestoreDefaults = () => {
+    if (window.confirm('Restore the original scrapbook memories?')) {
+      setPhotos(BIRTHDAY_DATA.gallery.photos);
+      try {
+        localStorage.removeItem('sam_scrapbook_photos');
+      } catch {}
+      soundEffects.playConfettiPop();
+    }
+  };
+
+  // File selection & compression handler
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setIsProcessingImage(true);
+      const compressedDataUrl = await compressImageFile(file);
+      setImagePreview(compressedDataUrl);
+    } catch (err) {
+      alert('Could not read image. Please try another photo or use an image URL.');
+    } finally {
+      setIsProcessingImage(false);
+    }
+  };
+
+  // Submit new photo memory
+  const handleAddMemorySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!imagePreview.trim()) {
+      alert('Please upload a photo or paste an image link first!');
+      return;
+    }
+    if (!caption.trim()) {
+      alert('Please write a short title or caption for this memory.');
+      return;
+    }
+
+    // Generate random subtle tilt between -3.5 and +3.5 degrees
+    const randomTilt = +(Math.random() * 6 - 3).toFixed(1);
+    const newId = `memory-${Date.now()}`;
+    const badgeText = friendName.trim() ? friendName.trim().toUpperCase() : `IMG ${photos.length + 1}`;
+
+    const newMemory: BirthdayPhoto = {
+      id: newId,
+      placeholderName: badgeText,
+      url: imagePreview.trim(),
+      caption: caption.trim(),
+      date: date.trim() || 'Special Memory',
+      location: location.trim() || 'With Sam',
+      rotation: randomTilt,
+      tapeColor: selectedTapeColor,
+      note: note.trim() || 'One of the best memories with Samyuktha! ❤️',
+    };
+
+    setPhotos((prev) => [newMemory, ...prev]);
+    setIsAddModalOpen(false);
+
+    // Reset Form
+    setImagePreview('');
+    setCaption('');
+    setFriendName('');
+    setDate('Special Memory');
+    setLocation('With Sam');
+    setNote('');
+
+    soundEffects.playLevelWinSound();
+    fireGrandBirthdayConfetti();
   };
 
   return (
     <section id="memories" className="relative py-20 px-4 max-w-6xl mx-auto">
       {/* Section Header */}
-      <div className="text-center max-w-2xl mx-auto mb-16">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold uppercase tracking-wider mb-3">
+      <div className="text-center max-w-2xl mx-auto mb-14">
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold uppercase tracking-wider mb-3 shadow-xs">
           <Sparkles className="w-3.5 h-3.5 text-amber-600" />
           <span>Chapter 1: The Scrapbook</span>
         </div>
@@ -59,95 +259,405 @@ export const MemoryGallery: React.FC = () => {
         <p className="mt-3 text-stone-600 text-sm sm:text-base leading-relaxed">
           {BIRTHDAY_DATA.gallery.subheading}
         </p>
-      </div>
 
-      {/* 3 Scrapbook Polaroid Photographs */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-10 lg:gap-12 items-center">
-        {photos.map((photo: BirthdayPhoto, idx: number) => (
-          <motion.div
-            key={photo.id}
-            initial={{ opacity: 0, y: 40, rotate: 0 }}
-            whileInView={{ opacity: 1, y: 0, rotate: photo.rotation }}
-            viewport={{ once: true, margin: '-50px' }}
-            transition={{ duration: 0.7, delay: idx * 0.2 }}
-            whileHover={{
-              scale: 1.05,
-              rotate: 0,
-              y: -8,
-              transition: { duration: 0.3 },
-            }}
-            onClick={() => handleOpenPhoto(idx)}
-            className="group relative bg-white p-4 pb-6 rounded-2xl shadow-[0_15px_35px_-5px_rgba(0,0,0,0.12)] border border-stone-200/80 cursor-pointer transition-shadow hover:shadow-[0_25px_50px_-10px_rgba(0,0,0,0.22)]"
+        {/* Action Controls: Add Memory & Restore */}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => setIsAddModalOpen(true)}
+            className="px-6 py-2.5 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg flex items-center gap-2 cursor-pointer transition-all"
           >
-            {/* Scrapbook Masking Tape on Top */}
-            <div
-              className="absolute -top-3.5 left-1/2 -translate-x-1/2 w-28 h-7 shadow-xs backdrop-blur-xs transform -rotate-2 z-10 opacity-85 pointer-events-none"
-              style={{
-                backgroundColor: photo.tapeColor,
-                clipPath: 'polygon(5% 0%, 95% 0%, 100% 100%, 0% 100%)',
-              }}
-            />
+            <Camera className="w-4 h-4 stroke-[2.5]" />
+            <span>Add Your Favorite Memory with Sam 📸✨</span>
+          </motion.button>
 
-            {/* Placeholder Badge (IMG 1, IMG 2, IMG 3) */}
-            <div className="absolute top-6 left-6 z-10 px-2.5 py-1 rounded-md bg-stone-900/75 backdrop-blur-sm text-white font-mono text-[11px] font-bold tracking-wider shadow">
-              {photo.placeholderName}
-            </div>
+          {/* Photos Counter */}
+          <div className="inline-flex items-center gap-2 bg-white/90 backdrop-blur-md px-4 py-2 rounded-full border border-stone-200 text-xs font-semibold text-stone-700 shadow-xs">
+            <span>{photos.length} Cherished Memories</span>
+          </div>
 
-            {/* Expand Icon on Hover */}
-            <div className="absolute top-6 right-6 z-10 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-stone-800 opacity-0 group-hover:opacity-100 transition-opacity shadow">
-              <Maximize2 className="w-4 h-4" />
-            </div>
-
-            {/* Photo Container */}
-            <div className="relative aspect-4/5 w-full rounded-xl overflow-hidden bg-stone-100 mb-4">
-              <img
-                src={photo.url}
-                alt={photo.caption}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108"
-                style={{ objectPosition: photo.id === 'img-1' ? '50% 25%' : 'center' }}
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-            </div>
-
-            {/* Polaroid Handwritten Caption & Memory Tag */}
-            <div className="px-1 space-y-2">
-              <p className="font-['Caveat',cursive] text-2xl text-stone-900 font-bold leading-tight group-hover:text-rose-700 transition-colors">
-                {photo.caption}
-              </p>
-
-              <div className="flex items-center justify-between text-xs text-stone-500 pt-1 border-t border-stone-100">
-                <span className="flex items-center gap-1">
-                  <Calendar className="w-3 h-3 text-stone-400" />
-                  {photo.date}
-                </span>
-                <span className="flex items-center gap-1">
-                  <MapPin className="w-3 h-3 text-stone-400" />
-                  {photo.location}
-                </span>
-              </div>
-
-              {/* Heart reaction button */}
-              <div className="flex items-center justify-between pt-2">
-                <button
-                  onClick={(e) => handleLike(photo.id, e)}
-                  className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-all active:scale-95"
-                >
-                  <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500" />
-                  <span>{likes[photo.id] || 0}</span>
-                </button>
-                <span className="text-[11px] text-stone-400 font-medium">Click to enlarge</span>
-              </div>
-            </div>
-          </motion.div>
-        ))}
+          {/* Restore Defaults button */}
+          <button
+            onClick={handleRestoreDefaults}
+            title="Reset to default memories"
+            className="px-3 py-2 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-medium flex items-center gap-1 transition-all cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>Restore Originals</span>
+          </button>
+        </div>
       </div>
+
+      {/* Empty State when all photos are deleted */}
+      {photos.length === 0 ? (
+        <div className="text-center py-16 px-4 bg-white/70 backdrop-blur-sm rounded-3xl border border-dashed border-amber-300 max-w-xl mx-auto shadow-sm">
+          <Camera className="w-12 h-12 text-amber-400 mx-auto mb-3" />
+          <h3 className="font-['Playfair_Display',serif] text-xl font-bold text-stone-800">
+            The Scrapbook is Empty!
+          </h3>
+          <p className="text-xs sm:text-sm text-stone-500 mt-1 mb-5">
+            Be the first friend to add a photo of you and Samyuktha.
+          </p>
+          <div className="flex items-center justify-center gap-3">
+            <button
+              onClick={() => setIsAddModalOpen(true)}
+              className="px-5 py-2 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-md cursor-pointer flex items-center gap-1.5"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add First Memory</span>
+            </button>
+            <button
+              onClick={handleRestoreDefaults}
+              className="px-4 py-2 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-semibold cursor-pointer flex items-center gap-1"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Restore Defaults</span>
+            </button>
+          </div>
+        </div>
+      ) : (
+        /* Scrapbook Polaroid Grid */
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10 lg:gap-12 items-center">
+          {photos.map((photo: BirthdayPhoto, idx: number) => (
+            <motion.div
+              key={photo.id}
+              initial={{ opacity: 0, y: 40, rotate: 0 }}
+              whileInView={{ opacity: 1, y: 0, rotate: photo.rotation }}
+              viewport={{ once: true, margin: '-50px' }}
+              transition={{ duration: 0.7, delay: idx * 0.15 }}
+              whileHover={{
+                scale: 1.05,
+                rotate: 0,
+                y: -8,
+                transition: { duration: 0.3 },
+              }}
+              onClick={() => handleOpenPhoto(idx)}
+              className="group relative bg-white p-4 pb-6 rounded-2xl shadow-[0_15px_35px_-5px_rgba(0,0,0,0.12)] border border-stone-200/80 cursor-pointer transition-shadow hover:shadow-[0_25px_50px_-10px_rgba(0,0,0,0.22)]"
+            >
+              {/* Scrapbook Masking Tape on Top */}
+              <div
+                className="absolute -top-3.5 left-1/2 -translate-x-1/2 w-28 h-7 shadow-xs backdrop-blur-xs transform -rotate-2 z-10 opacity-85 pointer-events-none"
+                style={{
+                  backgroundColor: photo.tapeColor || 'rgba(251, 191, 36, 0.85)',
+                  clipPath: 'polygon(5% 0%, 95% 0%, 100% 100%, 0% 100%)',
+                }}
+              />
+
+              {/* Delete / Trash Button in Top-Right Corner */}
+              <button
+                onClick={(e) => handleDeletePhoto(photo.id, e)}
+                title="Remove this memory from scrapbook"
+                className="absolute top-4 right-4 z-20 w-7 h-7 rounded-full bg-stone-900/60 hover:bg-rose-600 text-white flex items-center justify-center opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-all shadow-md cursor-pointer hover:scale-110 active:scale-95"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+
+              {/* Contributor / Memory Badge in Top-Left */}
+              <div className="absolute top-4 left-4 z-10 px-2.5 py-1 rounded-md bg-stone-900/75 backdrop-blur-sm text-white font-mono text-[11px] font-bold tracking-wider shadow">
+                {photo.placeholderName}
+              </div>
+
+              {/* Photo Container */}
+              <div className="relative aspect-4/5 w-full rounded-xl overflow-hidden bg-stone-100 mb-4 mt-4">
+                <img
+                  src={photo.url}
+                  alt={photo.caption}
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108"
+                  style={{ objectPosition: photo.id === 'img-1' ? '50% 25%' : 'center' }}
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+
+                {/* Expand Pill on Hover */}
+                <div className="absolute bottom-3 right-3 z-10 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-sm text-white text-[10px] font-bold flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Maximize2 className="w-3 h-3" />
+                  <span>Enlarge</span>
+                </div>
+              </div>
+
+              {/* Polaroid Handwritten Caption & Memory Tag */}
+              <div className="px-1 space-y-2">
+                <p className="font-['Caveat',cursive] text-2xl text-stone-900 font-bold leading-tight group-hover:text-rose-700 transition-colors">
+                  {photo.caption}
+                </p>
+
+                <div className="flex items-center justify-between text-xs text-stone-500 pt-1 border-t border-stone-100">
+                  <span className="flex items-center gap-1">
+                    <Calendar className="w-3 h-3 text-stone-400" />
+                    {photo.date}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <MapPin className="w-3 h-3 text-stone-400" />
+                    {photo.location}
+                  </span>
+                </div>
+
+                {/* Heart reaction button */}
+                <div className="flex items-center justify-between pt-2">
+                  <button
+                    onClick={(e) => handleLike(photo.id, e)}
+                    className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-all active:scale-95 cursor-pointer"
+                  >
+                    <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500" />
+                    <span>{likes[photo.id] || 0}</span>
+                  </button>
+                  <span className="text-[11px] text-stone-400 font-medium">Click to read note</span>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      )}
 
       {/* =========================================================================
-          ELEGANT LIGHTBOX MODAL FOR FULLSCREEN PHOTO VIEW
+          MODAL: ADD YOUR FAVORITE MEMORY WITH SAM
           ========================================================================= */}
       <AnimatePresence>
-        {selectedPhotoIndex !== null && (
+        {isAddModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsAddModalOpen(false)}
+            className="fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-md p-4 flex items-center justify-center overflow-y-auto"
+          >
+            <motion.div
+              initial={{ scale: 0.92, y: 25 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.92, y: 25 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-xl w-full bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-stone-200 my-8 max-h-[92vh] overflow-y-auto"
+            >
+              {/* Close Button */}
+              <button
+                type="button"
+                onClick={() => setIsAddModalOpen(false)}
+                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center justify-center transition-all cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="text-center mb-6">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-rose-500 text-white flex items-center justify-center mx-auto shadow-md mb-2">
+                  <Camera className="w-6 h-6" />
+                </div>
+                <h3 className="font-['Playfair_Display',serif] text-2xl font-bold text-stone-900">
+                  Add Your Memory with Sam ❤️
+                </h3>
+                <p className="text-xs text-stone-500 mt-1">
+                  Upload a photo of you and Sam, write your favorite story, and pin it to the scrapbook!
+                </p>
+              </div>
+
+              <form onSubmit={handleAddMemorySubmit} className="space-y-4">
+                {/* Photo Upload Mode Toggle: Upload file vs Image URL */}
+                <div className="flex items-center justify-center p-1 bg-stone-100 rounded-xl max-w-xs mx-auto">
+                  <button
+                    type="button"
+                    onClick={() => setUploadMode('upload')}
+                    className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                      uploadMode === 'upload'
+                        ? 'bg-white text-stone-900 shadow-sm'
+                        : 'text-stone-500 hover:text-stone-800'
+                    }`}
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Upload Photo</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setUploadMode('url')}
+                    className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                      uploadMode === 'url'
+                        ? 'bg-white text-stone-900 shadow-sm'
+                        : 'text-stone-500 hover:text-stone-800'
+                    }`}
+                  >
+                    <LinkIcon className="w-3.5 h-3.5" />
+                    <span>Image Link</span>
+                  </button>
+                </div>
+
+                {/* Upload from Device / Phone */}
+                {uploadMode === 'upload' ? (
+                  <div>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      className="hidden"
+                    />
+                    <div
+                      onClick={() => fileInputRef.current?.click()}
+                      className="border-2 border-dashed border-amber-300 hover:border-amber-500 bg-amber-50/40 rounded-2xl p-6 text-center cursor-pointer transition-colors"
+                    >
+                      {imagePreview ? (
+                        <div className="relative aspect-video max-h-48 w-full rounded-xl overflow-hidden mx-auto bg-stone-100 shadow-inner">
+                          <img
+                            src={imagePreview}
+                            alt="Selected preview"
+                            className="w-full h-full object-cover"
+                          />
+                          <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                            <span className="text-white text-xs font-bold bg-stone-900/80 px-3 py-1.5 rounded-full">
+                              Tap to Choose Another Photo
+                            </span>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex flex-col items-center justify-center py-2">
+                          <Upload className="w-8 h-8 text-amber-500 mb-2" />
+                          <span className="text-xs font-bold text-stone-700">
+                            {isProcessingImage ? 'Optimizing photo...' : 'Tap to choose a photo from your device'}
+                          </span>
+                          <span className="text-[11px] text-stone-400 mt-1">
+                            JPG, PNG, WEBP (automatically optimized for fast loading)
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">
+                      Direct Image URL *
+                    </label>
+                    <input
+                      type="url"
+                      placeholder="https://example.com/photo-with-sam.jpg"
+                      value={imagePreview}
+                      onChange={(e) => setImagePreview(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 text-sm outline-none transition-all"
+                    />
+                    {imagePreview && (
+                      <div className="mt-2 relative aspect-video max-h-36 rounded-xl overflow-hidden border border-stone-200">
+                        <img
+                          src={imagePreview}
+                          alt="URL preview"
+                          className="w-full h-full object-cover"
+                          onError={() => alert('Could not load image from this URL. Please verify the link.')}
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Memory Caption */}
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    Memory Title / Caption *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Laughing our hearts out at the cafe with Sam 😂"
+                    value={caption}
+                    onChange={(e) => setCaption(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 text-sm outline-none transition-all"
+                  />
+                </div>
+
+                {/* Friend Name & Date */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">
+                      Your Name / Tag
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Harshini, Deva, etc."
+                      value={friendName}
+                      onChange={(e) => setFriendName(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 text-sm outline-none transition-all"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">
+                      Location / Occasion
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Rooftop party, Beach trip"
+                      value={location}
+                      onChange={(e) => setLocation(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 text-sm outline-none transition-all"
+                    />
+                  </div>
+                </div>
+
+                {/* Scrapbook Tape Color Picker */}
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                    Choose Masking Tape Color
+                  </label>
+                  <div className="flex items-center gap-2">
+                    {TAPE_OPTIONS.map((tape) => (
+                      <button
+                        type="button"
+                        key={tape.name}
+                        onClick={() => setSelectedTapeColor(tape.color)}
+                        className={`h-7 px-3 rounded-md text-xs font-bold text-stone-800 flex items-center gap-1 border-2 transition-all cursor-pointer shadow-xs ${
+                          selectedTapeColor === tape.color
+                            ? 'ring-2 ring-stone-900 scale-105 shadow-md'
+                            : 'opacity-70 hover:opacity-100'
+                        }`}
+                        style={{
+                          backgroundColor: tape.color,
+                          borderColor: tape.border,
+                        }}
+                      >
+                        {selectedTapeColor === tape.color && <Check className="w-3 h-3 stroke-[3]" />}
+                        <span>{tape.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Story / Memory Note */}
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    The Story Behind This Memory (Write anything!)
+                  </label>
+                  <textarea
+                    rows={4}
+                    placeholder="Remember when Sam started laughing uncontrollably and made everyone in the room laugh with her? That was unforgettable..."
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 text-sm outline-none transition-all leading-relaxed font-['Caveat',cursive] text-xl"
+                  />
+                </div>
+
+                {/* Action Buttons */}
+                <div className="pt-2 flex items-center justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setIsAddModalOpen(false)}
+                    className="px-4 py-2.5 rounded-full text-xs font-bold text-stone-600 hover:bg-stone-100 transition-all cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-6 py-2.5 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 cursor-pointer hover:scale-105 active:scale-95"
+                  >
+                    <Plus className="w-4 h-4 stroke-[2.5]" />
+                    <span>Pin to Scrapbook ✨</span>
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* =========================================================================
+          LIGHTBOX MODAL FOR FULLSCREEN PHOTO VIEW (With Corner Trash & Navigation)
+          ========================================================================= */}
+      <AnimatePresence>
+        {selectedPhotoIndex !== null && photos[selectedPhotoIndex] && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -171,19 +681,32 @@ export const MemoryGallery: React.FC = () => {
                 <X className="w-5 h-5" />
               </button>
 
+              {/* Delete / Trash Button inside Modal */}
+              <button
+                onClick={() => handleDeletePhoto(photos[selectedPhotoIndex].id)}
+                title="Remove this photo from scrapbook"
+                className="absolute top-4 left-4 z-20 w-10 h-10 rounded-full bg-stone-900/70 hover:bg-rose-600 text-white flex items-center justify-center transition-all cursor-pointer shadow-lg"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+
               {/* Modal Navigation Arrows */}
-              <button
-                onClick={handlePrev}
-                className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-stone-900 flex items-center justify-center transition-all cursor-pointer shadow-lg hover:scale-105"
-              >
-                <ChevronLeft className="w-6 h-6" />
-              </button>
-              <button
-                onClick={handleNext}
-                className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-stone-900 flex items-center justify-center transition-all cursor-pointer shadow-lg hover:scale-105"
-              >
-                <ChevronRight className="w-6 h-6" />
-              </button>
+              {photos.length > 1 && (
+                <>
+                  <button
+                    onClick={handlePrev}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-stone-900 flex items-center justify-center transition-all cursor-pointer shadow-lg hover:scale-105"
+                  >
+                    <ChevronLeft className="w-6 h-6" />
+                  </button>
+                  <button
+                    onClick={handleNext}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-stone-900 flex items-center justify-center transition-all cursor-pointer shadow-lg hover:scale-105"
+                  >
+                    <ChevronRight className="w-6 h-6" />
+                  </button>
+                </>
+              )}
 
               {/* High-res Image */}
               <div className="relative max-h-[60vh] sm:max-h-[65vh] w-full bg-stone-900 flex items-center justify-center overflow-hidden">
