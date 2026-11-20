@@ -351,8 +351,17 @@ export const FlappyBirdGame: React.FC = () => {
         let drewImage = false;
         if (avatarImgRef.current && avatarImgRef.current.complete && avatarImgRef.current.naturalWidth > 0) {
           try {
+            const img = avatarImgRef.current;
+            // Crop directly on Den's face with glasses (centered horizontally, upper-third vertically)
+            const cropSize = Math.min(img.naturalWidth * 0.85, img.naturalHeight * 0.52);
+            const sx = (img.naturalWidth - cropSize) / 2;
+            const sy = Math.max(0, img.naturalHeight * 0.18);
             ctx.drawImage(
-              avatarImgRef.current,
+              img,
+              sx,
+              sy,
+              cropSize,
+              cropSize,
               -bird.radius,
               -bird.radius,
               bird.radius * 2,

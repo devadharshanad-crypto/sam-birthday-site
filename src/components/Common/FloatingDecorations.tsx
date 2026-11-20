@@ -4,10 +4,19 @@ import { motion } from 'framer-motion';
 export const FloatingDecorations: React.FC = () => {
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+      {/* Soft Watermark Portrait Silhouette in Page Background */}
+      <div
+        className="absolute top-1/2 right-0 -translate-y-1/2 w-[550px] h-[750px] opacity-[0.06] blur-sm bg-no-repeat bg-contain pointer-events-none"
+        style={{
+          backgroundImage: 'url(/den.jpg)',
+          backgroundPosition: 'center right',
+        }}
+      />
+
       {/* Soft gradient ambient lights */}
-      <div className="absolute top-1/4 -left-20 w-80 h-80 rounded-full bg-rose-200/30 blur-3xl" />
-      <div className="absolute top-2/3 -right-20 w-96 h-96 rounded-full bg-amber-200/30 blur-3xl" />
-      <div className="absolute bottom-10 left-1/3 w-72 h-72 rounded-full bg-purple-200/20 blur-3xl" />
+      <div className="absolute top-1/4 -left-20 w-80 h-80 rounded-full bg-rose-200/40 blur-3xl" />
+      <div className="absolute top-2/3 -right-20 w-96 h-96 rounded-full bg-amber-200/40 blur-3xl" />
+      <div className="absolute bottom-10 left-1/3 w-72 h-72 rounded-full bg-emerald-200/30 blur-3xl" />
 
       {/* Floating gentle balloons */}
       <motion.div

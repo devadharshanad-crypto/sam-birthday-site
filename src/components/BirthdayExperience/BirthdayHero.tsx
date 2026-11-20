@@ -1,13 +1,63 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Sparkles, Heart, ChevronDown } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from 'framer-motion';
+import { Sparkles, Heart, ChevronDown, Crown, Star } from 'lucide-react';
 import { BIRTHDAY_DATA } from '../../config/birthdayData';
 import { soundEffects } from '../../utils/soundEffects';
-import { firePaperTearParticles } from '../../utils/confetti';
+import { firePaperTearParticles, fireHeartBurst } from '../../utils/confetti';
 
 export const BirthdayHero: React.FC = () => {
   const [candlesBlown, setCandlesBlown] = useState<boolean>(false);
   const [wishMade, setWishMade] = useState<boolean>(false);
+  const [heartsCount, setHeartsCount] = useState<number>(142);
+  const [activePraise, setActivePraise] = useState<string | null>(null);
+
+  const praises = [
+    "👑 The True Birthday Queen!",
+    "✨ Radiance Level 1000!",
+    "💖 Pure Joy & Elegance!",
+    "🎉 Living Legend of the Day!",
+    "🌟 Absolutely Stunning!",
+    "🎂 Making the World Brighter!",
+  ];
+
+  // 3D Card Tilt on Mouse Move
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [15, -15]), { stiffness: 220, damping: 20 });
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-15, 15]), { stiffness: 220, damping: 20 });
+  const glareX = useTransform(mouseX, [-0.5, 0.5], ['0%', '100%']);
+  const glareY = useTransform(mouseY, [-0.5, 0.5], ['0%', '100%']);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const xPct = (e.clientX - rect.left) / rect.width - 0.5;
+    const yPct = (e.clientY - rect.top) / rect.height - 0.5;
+    mouseX.set(xPct);
+    mouseY.set(yPct);
+  };
+
+  const handleMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
+  // Tap on Den's portrait
+  const handlePortraitClick = (e: React.MouseEvent) => {
+    setHeartsCount((prev) => prev + 1);
+    soundEffects.playConfettiPop();
+    const randomPraise = praises[Math.floor(Math.random() * praises.length)];
+    setActivePraise(randomPraise);
+
+    const rect = (e.target as HTMLElement).getBoundingClientRect();
+    fireHeartBurst(rect.left / window.innerWidth, rect.top / window.innerHeight);
+
+    setTimeout(() => {
+      setActivePraise(null);
+    }, 2400);
+  };
 
   const handleBlowCandles = () => {
     if (candlesBlown) return;
@@ -18,16 +68,60 @@ export const BirthdayHero: React.FC = () => {
   };
 
   return (
-    <section className="relative min-h-[90vh] flex flex-col items-center justify-center text-center px-4 pt-16 pb-12 overflow-hidden">
-      {/* Top Special Badge */}
+    <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-4 pt-20 pb-16 overflow-hidden">
+      
+      {/* =========================================================================
+          ATMOSPHERIC INTERACTIVE BACKGROUND WITH DEN'S PHOTO
+          ========================================================================= */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
+        {/* Soft Blurred Portrait Glow in Background */}
+        <div
+          className="absolute inset-0 opacity-20 filter blur-3xl scale-125 transform"
+          style={{
+            backgroundImage: `url(${BIRTHDAY_DATA.recipient.portraitUrl})`,
+            backgroundPosition: '50% 25%',
+            backgroundSize: 'cover',
+          }}
+        />
+
+        {/* Ambient Warm Golden & Emerald Gradients matching Den's royal outfit */}
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-gradient-to-tr from-amber-300/25 via-emerald-200/20 to-rose-300/25 rounded-full blur-3xl animate-pulse" style={{ animationDuration: '6s' }} />
+
+        {/* Floating Sparkles & Light Orbs */}
+        {[...Array(12)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute rounded-full bg-amber-300/50"
+            style={{
+              width: `${(i % 3) * 6 + 6}px`,
+              height: `${(i % 3) * 6 + 6}px`,
+              left: `${(i * 15 + 8) % 100}%`,
+              top: `${(i * 22 + 10) % 100}%`,
+            }}
+            animate={{
+              y: [0, -40, 0],
+              opacity: [0.2, 0.8, 0.2],
+              scale: [0.9, 1.3, 0.9],
+            }}
+            transition={{
+              duration: 4 + (i % 3),
+              repeat: Infinity,
+              ease: 'easeInOut',
+              delay: (i * 0.4) % 2,
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Hero Badge */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
-        className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-100/80 border border-rose-300 text-rose-800 text-xs sm:text-sm font-semibold mb-6 shadow-sm"
+        className="relative z-10 inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/80 backdrop-blur-md border border-amber-300 text-stone-900 text-xs sm:text-sm font-bold mb-6 shadow-sm"
       >
-        <Sparkles className="w-4 h-4 text-amber-500" />
-        <span>Celebration Edition • Dedicated to Den</span>
+        <Sparkles className="w-4 h-4 text-amber-500 animate-spin" style={{ animationDuration: '6s' }} />
+        <span>Dedicated to Den • The Birthday Queen</span>
         <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
       </motion.div>
 
@@ -35,8 +129,8 @@ export const BirthdayHero: React.FC = () => {
       <motion.h1
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 1, delay: 0.2 }}
-        className="font-['Playfair_Display',serif] text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-stone-900 via-rose-900 to-amber-900 tracking-tight leading-[1.1] max-w-5xl"
+        transition={{ duration: 0.9, delay: 0.15 }}
+        className="relative z-10 font-['Playfair_Display',serif] text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-stone-950 via-rose-900 via-emerald-950 to-amber-900 tracking-tight leading-[1.1] max-w-5xl"
       >
         {BIRTHDAY_DATA.recipient.title}
       </motion.h1>
@@ -45,18 +139,114 @@ export const BirthdayHero: React.FC = () => {
       <motion.p
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.4 }}
-        className="mt-6 text-base sm:text-xl md:text-2xl text-stone-700 max-w-3xl leading-relaxed font-light"
+        transition={{ duration: 0.8, delay: 0.3 }}
+        className="relative z-10 mt-5 text-base sm:text-xl md:text-2xl text-stone-700 max-w-3xl leading-relaxed font-light"
       >
         {BIRTHDAY_DATA.recipient.heroSubtitle}
       </motion.p>
 
-      {/* Interactive Birthday Cake with Blowable Candles */}
+      {/* =========================================================================
+          DEN'S INTERACTIVE 3D CELEBRATION PORTRAIT (CENTERPIECE)
+          ========================================================================= */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.85, y: 30 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 1, delay: 0.45 }}
+        className="relative z-20 mt-10 sm:mt-12 flex flex-col items-center"
+      >
+        {/* Floating Crown above Den's portrait */}
+        <motion.div
+          animate={{ y: [-5, 5, -5], rotate: [-3, 3, -3] }}
+          transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }}
+          className="relative -mb-6 z-30 flex items-center justify-center filter drop-shadow-[0_8px_16px_rgba(251,191,36,0.9)]"
+        >
+          <Crown className="w-16 h-16 sm:w-20 sm:h-20 fill-amber-400 text-yellow-100" />
+          <Star className="w-4 h-4 fill-white text-white absolute top-2 right-4 animate-ping" />
+        </motion.div>
+
+        {/* 3D Tilted Card Container */}
+        <div
+          ref={cardRef}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+          onClick={handlePortraitClick}
+          className="relative group cursor-pointer perspective-[1000px]"
+        >
+          <motion.div
+            style={{
+              rotateX,
+              rotateY,
+              transformStyle: 'preserve-3d',
+            }}
+            className="relative w-64 sm:w-80 aspect-3/4 rounded-3xl p-3 bg-gradient-to-tr from-amber-400 via-emerald-200 via-rose-300 to-amber-500 shadow-[0_25px_60px_-10px_rgba(0,0,0,0.35)] transition-shadow duration-300 group-hover:shadow-[0_35px_80px_-10px_rgba(251,191,36,0.5)]"
+          >
+            {/* Interactive Portrait Photo Frame */}
+            <div className="relative w-full h-full rounded-2xl overflow-hidden bg-stone-900 border-2 border-white/80">
+              <img
+                src={BIRTHDAY_DATA.recipient.portraitUrl}
+                alt="Den Portrait"
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108"
+                style={{ objectPosition: '50% 25%' }}
+              />
+
+              {/* Dynamic Glare Reflection that follows mouse */}
+              <motion.div
+                className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-40 transition-opacity duration-300"
+                style={{
+                  background: 'linear-gradient(135deg, rgba(255,255,255,0.7) 0%, transparent 60%)',
+                  left: glareX,
+                  top: glareY,
+                }}
+              />
+
+              {/* Bottom Tag on Photo */}
+              <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/85 via-black/40 to-transparent text-white text-left">
+                <span className="font-['Caveat',cursive] text-2xl sm:text-3xl font-bold text-amber-300 leading-tight block">
+                  Den ✨
+                </span>
+                <span className="text-[11px] font-mono text-stone-300 tracking-wider uppercase block">
+                  Tap photo to send love & hearts!
+                </span>
+              </div>
+            </div>
+
+            {/* Corner Gold Embellishments */}
+            <div className="absolute -top-1.5 -left-1.5 w-6 h-6 rounded-tl-xl border-t-3 border-l-3 border-amber-400" />
+            <div className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-tr-xl border-t-3 border-r-3 border-amber-400" />
+            <div className="absolute -bottom-1.5 -left-1.5 w-6 h-6 rounded-bl-xl border-b-3 border-l-3 border-amber-400" />
+            <div className="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-br-xl border-b-3 border-r-3 border-amber-400" />
+          </motion.div>
+
+          {/* Floating Praise Speech Bubble when tapped */}
+          <AnimatePresence>
+            {activePraise && (
+              <motion.div
+                initial={{ opacity: 0, y: 15, scale: 0.8 }}
+                animate={{ opacity: 1, y: -25, scale: 1 }}
+                exit={{ opacity: 0, y: -45, scale: 0.8 }}
+                className="absolute -top-12 left-1/2 -translate-x-1/2 z-40 bg-rose-600 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-full shadow-2xl border-2 border-yellow-200 whitespace-nowrap pointer-events-none flex items-center gap-1.5 animate-bounce"
+              >
+                <span>{activePraise}</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Live Love Counter */}
+        <div className="mt-4 flex items-center gap-2 bg-white/90 backdrop-blur-sm px-4 py-1.5 rounded-full border border-amber-200 shadow-sm text-xs sm:text-sm font-semibold text-stone-800">
+          <Heart className="w-4 h-4 text-rose-500 fill-rose-500 animate-pulse" />
+          <span>{heartsCount} Birthday Hearts Sent to Den!</span>
+        </div>
+      </motion.div>
+
+      {/* =========================================================================
+          INTERACTIVE BIRTHDAY CAKE WITH CANDLES TO BLOW OUT
+          ========================================================================= */}
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.8, delay: 0.6 }}
-        className="mt-10 sm:mt-12 relative flex flex-col items-center"
+        className="relative z-10 mt-12 flex flex-col items-center"
       >
         <div
           onClick={handleBlowCandles}
@@ -64,10 +254,9 @@ export const BirthdayHero: React.FC = () => {
           className="relative cursor-pointer group p-4 rounded-3xl transition-transform hover:scale-105 active:scale-95"
         >
           {/* Candle Flames */}
-          <div className="flex justify-center gap-5 sm:gap-7 mb-1">
+          <div className="flex justify-center gap-6 sm:gap-8 mb-1">
             {[0, 1, 2].map((i) => (
               <div key={i} className="flex flex-col items-center">
-                {/* Flame */}
                 {!candlesBlown ? (
                   <motion.div
                     animate={{
@@ -83,7 +272,6 @@ export const BirthdayHero: React.FC = () => {
                     className="w-3.5 h-6 rounded-full bg-gradient-to-t from-orange-500 via-amber-400 to-yellow-100 shadow-[0_0_12px_rgba(251,191,36,0.9)] origin-bottom"
                   />
                 ) : (
-                  /* Little puff of smoke */
                   <motion.div
                     initial={{ opacity: 0.8, y: 0, scale: 0.5 }}
                     animate={{ opacity: 0, y: -20, scale: 1.5 }}
@@ -91,29 +279,26 @@ export const BirthdayHero: React.FC = () => {
                     className="w-3 h-3 rounded-full bg-stone-400 blur-xs"
                   />
                 )}
-                {/* Candle Stick */}
                 <div
                   className={`w-2.5 h-7 rounded-sm shadow-sm ${
                     i === 0
                       ? 'bg-rose-400'
                       : i === 1
                       ? 'bg-amber-400'
-                      : 'bg-purple-400'
+                      : 'bg-emerald-500'
                   }`}
                 />
               </div>
             ))}
           </div>
 
-          {/* Birthday Cake Tiers */}
+          {/* Birthday Cake */}
           <div className="relative flex flex-col items-center">
-            {/* Top Tier */}
             <div className="w-28 sm:w-36 h-9 rounded-t-xl bg-gradient-to-b from-rose-200 to-rose-300 border border-rose-400/50 shadow-md flex items-center justify-around px-2">
               <span className="text-xs">🍓</span>
               <span className="text-xs">✨</span>
               <span className="text-xs">🍓</span>
             </div>
-            {/* Bottom Tier */}
             <div className="w-40 sm:w-48 h-12 rounded-xl bg-gradient-to-b from-amber-100 via-rose-100 to-amber-200 border border-amber-300/60 shadow-lg flex items-center justify-around px-4">
               <span className="text-xs">🎂</span>
               <span className="font-['Caveat',cursive] text-rose-900 font-bold text-lg sm:text-xl">
@@ -121,60 +306,58 @@ export const BirthdayHero: React.FC = () => {
               </span>
               <span className="text-xs">🎉</span>
             </div>
-            {/* Cake Plate */}
             <div className="w-48 sm:w-56 h-3 rounded-full bg-gradient-to-r from-stone-300 via-stone-100 to-stone-300 shadow-md mt-0.5" />
           </div>
 
-          {/* Prompt to blow out candle */}
           <div className="mt-4">
             <span
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold shadow-xs transition-all ${
+              className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold shadow-xs transition-all ${
                 wishMade
                   ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                  : 'bg-amber-100/90 text-amber-900 border border-amber-300 group-hover:bg-amber-200 animate-pulse'
+                  : 'bg-amber-100/95 text-amber-950 border border-amber-300 group-hover:bg-amber-200 animate-pulse'
               }`}
             >
               {wishMade ? (
                 <>✨ Wish Made! May it come true, Den! ✨</>
               ) : (
-                <>🎂 Tap the cake to blow out candles & make a wish!</>
+                <>🎂 Tap cake to blow out candles & make a wish!</>
               )}
             </span>
           </div>
         </div>
       </motion.div>
 
-      {/* Quick Nav Anchors */}
+      {/* Navigation Quick Anchors */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, delay: 0.8 }}
-        className="mt-12 flex flex-wrap items-center justify-center gap-3"
+        className="relative z-10 mt-12 flex flex-wrap items-center justify-center gap-3"
       >
         <a
           href="#memories"
-          className="px-5 py-2.5 rounded-full bg-white/90 hover:bg-white text-stone-800 border border-stone-200 shadow-sm hover:shadow-md text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 hover:-translate-y-0.5"
+          className="px-5 py-2.5 rounded-full bg-white/90 hover:bg-white text-stone-800 border border-stone-200 shadow-sm hover:shadow-md text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 hover:-translate-y-0.5 cursor-pointer"
         >
-          <span>📸</span> Special Memories
+          <span>📸</span> Three Special Memories
         </a>
         <a
           href="#messages"
-          className="px-5 py-2.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 shadow-sm hover:shadow-md text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 hover:-translate-y-0.5"
+          className="px-5 py-2.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 shadow-sm hover:shadow-md text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 hover:-translate-y-0.5 cursor-pointer"
         >
-          <span>💌</span> Friends' Letters
+          <span>💌</span> Friends' Secret Letters
         </a>
         <a
           href="#playtime"
-          className="px-5 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold shadow-sm hover:shadow-md text-xs sm:text-sm transition-all flex items-center gap-2 hover:-translate-y-0.5"
+          className="px-5 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 text-stone-950 font-black shadow-sm hover:shadow-md text-xs sm:text-sm transition-all flex items-center gap-2 hover:-translate-y-0.5 cursor-pointer"
         >
-          <span>🎮</span> Play Den's Flight!
+          <span>🎮</span> Play Flying Den!
         </a>
       </motion.div>
 
-      {/* Subtle Scroll Down Prompt */}
-      <div className="mt-14 animate-bounce text-stone-400">
-        <a href="#memories" className="inline-flex flex-col items-center text-xs tracking-wider uppercase text-stone-500 hover:text-stone-800">
-          <span>Scroll to unwrap memories</span>
+      {/* Scroll Down Prompt */}
+      <div className="relative z-10 mt-14 animate-bounce text-stone-400">
+        <a href="#memories" className="inline-flex flex-col items-center text-xs tracking-wider uppercase text-stone-500 hover:text-stone-800 cursor-pointer">
+          <span>Scroll down for the memories</span>
           <ChevronDown className="w-4 h-4 mt-1" />
         </a>
       </div>

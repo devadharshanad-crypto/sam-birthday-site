@@ -43,6 +43,7 @@ export interface BirthdayData {
     heroSubtitle: string;
     personalTagline: string;
     avatarUrl: string; // Used for Flappy Bird character & avatar badges
+    portraitUrl: string;
   };
   giftScreen: {
     tagTo: string;
@@ -85,9 +86,9 @@ export const BIRTHDAY_DATA: BirthdayData = {
     heroSubtitle:
       "Today is all about you. A little collection of memories, love, and surprises from everyone who makes your life special.",
     personalTagline: "The one and only legend, joy-spreader, and master of unforgettable moments.",
-    // Den's face used for the Flappy Bird game character!
-    // Replace this with your real photo, e.g. "/den.jpg" in public/ or any image URL!
-    avatarUrl: "/den-avatar.svg",
+    // Den's face used for the Flappy Bird game character & avatar badges!
+    avatarUrl: "/den.jpg",
+    portraitUrl: "/den.jpg",
   },
 
   giftScreen: {
@@ -113,14 +114,13 @@ export const BIRTHDAY_DATA: BirthdayData = {
       {
         id: "img-1",
         placeholderName: "IMG 1",
-        // Replace with your real photo URL or local file path in /public
-        url: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=1200&q=85",
-        caption: "Golden hour celebrations & unforgettable laughter ✨",
-        date: "Last Summer Adventure",
-        location: "Sunset Pier",
-        rotation: -3.5,
-        tapeColor: "rgba(251, 191, 36, 0.7)", // Gold tape
-        note: "Remember this day? The sun was warm, the music was loud, and your smile lit up the entire place.",
+        url: "/den.jpg",
+        caption: "The Birthday Queen in Royal Greens & Gold ✨",
+        date: "Special Birthday Edition",
+        location: "The Spotlight",
+        rotation: -3.0,
+        tapeColor: "rgba(251, 191, 36, 0.8)", // Gold tape
+        note: "Looking absolutely radiant! May your year ahead be as bright, joyful, and stunning as this smile.",
       },
       {
         id: "img-2",
