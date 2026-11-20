@@ -821,12 +821,12 @@ export const PacmanGame: React.FC = () => {
                   soundEffects.playPacDeathSound();
                   deathFreezeTimerRef.current = Date.now() + 900; // 900ms visual hit pause
 
-                  const bumsPhrases = [
-                    `Birthday bums, Den! 💥😂`,
-                    `Time for birthday bums! 🎂👊`,
-                    `Count the birthday bums! 💥🎉`,
+                  const bumpsPhrases = [
+                    `Birthday bumps, Den! 💥😂`,
+                    `Time for birthday bumps! 🎂👊`,
+                    `Count the birthday bumps! 💥🎉`,
                   ];
-                  const text = bumsPhrases[Math.floor(Math.random() * bumsPhrases.length)];
+                  const text = bumpsPhrases[Math.floor(Math.random() * bumpsPhrases.length)];
                   setActiveSpeech({ name: f.name, text });
                   setTimeout(() => setActiveSpeech(null), 2500);
 
@@ -948,7 +948,7 @@ export const PacmanGame: React.FC = () => {
           Pac-Man: Escape Your Friends! 🏃‍♀️💨
         </h2>
         <p className="mt-2 text-stone-600 text-xs sm:text-base leading-relaxed">
-          Deva & Harshini are chasing Den to give her birthday bums! Collect all the birthday treats and outsmart them!
+          Deva & Harshini are chasing Den to give her birthday bumps! Collect all the birthday treats and outsmart them!
         </p>
       </div>
 
@@ -1054,14 +1054,14 @@ export const PacmanGame: React.FC = () => {
           {/* OVERLAY: GAME OVER SCREEN */}
           {gameState === 'gameover' && (
             <div className="absolute inset-0 bg-stone-950/85 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center text-white">
-              <span className="text-4xl animate-bounce">🎂 Birthday Bums! 😂</span>
+              <span className="text-4xl animate-bounce">🎂 Birthday Bumps! 😂</span>
 
               <h3 className="font-['Playfair_Display',serif] text-2xl font-black text-rose-400 mt-2">
                 Deva & Harshini Caught You!
               </h3>
 
               <p className="text-stone-300 text-xs mt-1 max-w-xs italic">
-                They caught Den for the legendary birthday bums! 💥🎂
+                They caught Den for the legendary birthday bumps! 💥🎂
               </p>
 
               <div className="mt-4 flex items-center gap-6">

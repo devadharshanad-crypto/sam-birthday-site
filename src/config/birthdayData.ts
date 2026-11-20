@@ -188,11 +188,11 @@ export const BIRTHDAY_DATA: BirthdayData = {
       },
       {
         id: "msg-3",
-        senderName: "Friend 3",
+        senderName: "Samyuktha (Sam)",
         relationship: "",
         previewHint: "Birthday message inside ✨",
         message:
-          "Happy Birthday, Den! Wishing you a year full of new opportunities, great adventures, and constant happiness. Have a truly wonderful birthday celebration!",
+          "Happy Birthday, Den! Wishing you a fantastic year ahead filled with happiness, good health, and wonderful memories. Have an incredible celebration and enjoy every moment!",
         envelopeColor: {
           bg: "from-amber-100 to-yellow-200",
           border: "border-amber-300",
@@ -201,26 +201,8 @@ export const BIRTHDAY_DATA: BirthdayData = {
           seal: "bg-amber-600",
           sealIcon: "✨",
         },
-        signature: "— Friend 3",
+        signature: "— Sam",
         date: "Today, 12:30 PM",
-      },
-      {
-        id: "msg-4",
-        senderName: "Friend 4",
-        relationship: "",
-        previewHint: "Birthday message inside ✨",
-        message:
-          "Happy Birthday, Den! May this year be your happiest and most successful yet. Keep shining bright and enjoying life to the fullest!",
-        envelopeColor: {
-          bg: "from-emerald-100 to-teal-200",
-          border: "border-emerald-300",
-          accent: "text-emerald-800",
-          flap: "bg-emerald-200",
-          seal: "bg-emerald-600",
-          sealIcon: "🍀",
-        },
-        signature: "— Friend 4",
-        date: "Today, 1:45 PM",
       },
     ],
   },
