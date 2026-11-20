@@ -121,7 +121,7 @@ export const BirthdayHero: React.FC = () => {
         className="relative z-10 inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/80 backdrop-blur-md border border-amber-300 text-stone-900 text-xs sm:text-sm font-bold mb-6 shadow-sm"
       >
         <Sparkles className="w-4 h-4 text-amber-500 animate-spin" style={{ animationDuration: '6s' }} />
-        <span>Dedicated to Den • The Birthday Queen</span>
+        <span>Dedicated to Samyuktha (Sam) • The Birthday Queen</span>
         <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
       </motion.div>
 
@@ -184,7 +184,7 @@ export const BirthdayHero: React.FC = () => {
             <div className="relative w-full h-full rounded-2xl overflow-hidden bg-stone-900 border-2 border-white/80">
               <img
                 src={BIRTHDAY_DATA.recipient.portraitUrl}
-                alt="Den Portrait"
+                alt="Samyuktha Portrait"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108"
                 style={{ objectPosition: '50% 25%' }}
               />
@@ -202,7 +202,7 @@ export const BirthdayHero: React.FC = () => {
               {/* Bottom Tag on Photo */}
               <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/85 via-black/40 to-transparent text-white text-left">
                 <span className="font-['Caveat',cursive] text-2xl sm:text-3xl font-bold text-amber-300 leading-tight block">
-                  Den ✨
+                  Samyuktha (Sam) ✨
                 </span>
                 <span className="text-[11px] font-mono text-stone-300 tracking-wider uppercase block">
                   Tap photo to send love & hearts!
@@ -235,7 +235,7 @@ export const BirthdayHero: React.FC = () => {
         {/* Live Love Counter */}
         <div className="mt-4 flex items-center gap-2 bg-white/90 backdrop-blur-sm px-4 py-1.5 rounded-full border border-amber-200 shadow-sm text-xs sm:text-sm font-semibold text-stone-800">
           <Heart className="w-4 h-4 text-rose-500 fill-rose-500 animate-pulse" />
-          <span>{heartsCount} Birthday Hearts Sent to Den!</span>
+          <span>{heartsCount} Birthday Hearts Sent to Sam!</span>
         </div>
       </motion.div>
 
@@ -302,7 +302,7 @@ export const BirthdayHero: React.FC = () => {
             <div className="w-40 sm:w-48 h-12 rounded-xl bg-gradient-to-b from-amber-100 via-rose-100 to-amber-200 border border-amber-300/60 shadow-lg flex items-center justify-around px-4">
               <span className="text-xs">🎂</span>
               <span className="font-['Caveat',cursive] text-rose-900 font-bold text-lg sm:text-xl">
-                Den 👑
+                Sam 👑
               </span>
               <span className="text-xs">🎉</span>
             </div>
@@ -318,7 +318,7 @@ export const BirthdayHero: React.FC = () => {
               }`}
             >
               {wishMade ? (
-                <>✨ Wish Made! May it come true, Den! ✨</>
+                <>✨ Wish Made! May it come true, Sam! ✨</>
               ) : (
                 <>🎂 Tap cake to blow out candles & make a wish!</>
               )}
@@ -356,7 +356,7 @@ export const BirthdayHero: React.FC = () => {
           href="#playtime"
           className="px-5 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 text-stone-950 font-black shadow-sm hover:shadow-md text-xs sm:text-sm transition-all flex items-center gap-2 hover:-translate-y-0.5 cursor-pointer"
         >
-          <span>🐦</span> Flying Den
+          <span>🐦</span> Flying Sam
         </a>
       </motion.div>
 

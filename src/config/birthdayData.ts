@@ -81,18 +81,18 @@ export interface BirthdayData {
 
 export const BIRTHDAY_DATA: BirthdayData = {
   recipient: {
-    name: "Den",
-    title: "HAPPY BIRTHDAY, DEN! 🎂",
+    name: "Samyuktha",
+    title: "HAPPY BIRTHDAY, SAMYUKTHA! 🎂",
     heroSubtitle:
       "Today is all about you. A little collection of memories, love, and surprises from everyone who makes your life special.",
     personalTagline: "The one and only legend, joy-spreader, and master of unforgettable moments.",
-    // Den's face used for the Flappy Bird game character & avatar badges!
+    // Samyuktha's face used for the game characters & avatar badges!
     avatarUrl: "/den.jpg",
     portraitUrl: "/den.jpg",
   },
 
   giftScreen: {
-    tagTo: "To: Den",
+    tagTo: "To: Samyuktha (Sam) ❤️",
     tagFrom: "With endless love from your favorite humans ❤️",
     introHint: "A little surprise has been waiting for you...",
     headline: "Ready to unwrap your birthday surprise?",
@@ -112,7 +112,7 @@ export const BIRTHDAY_DATA: BirthdayData = {
         id: "img-1",
         placeholderName: "IMG 1",
         url: "/den.jpg",
-        caption: "The Birthday Queen in Royal Greens & Gold ✨",
+        caption: "The Birthday Queen Samyuktha in Royal Greens & Gold ✨",
         date: "Special Birthday Edition",
         location: "The Spotlight",
         rotation: -3.0,
@@ -156,7 +156,7 @@ export const BIRTHDAY_DATA: BirthdayData = {
         relationship: "",
         previewHint: "Birthday message inside ✨",
         message:
-          "Happy Birthday, Den! Hope this year brings you endless happiness, good health, great success, and unforgettable memories. Stay the wonderful and genuine person you are. Have a fantastic celebration!",
+          "Happy Birthday, Sam! Hope this year brings you endless happiness, good health, great success, and unforgettable memories. Stay the wonderful and genuine person you are. Have a fantastic celebration!",
         envelopeColor: {
           bg: "from-rose-100 to-pink-200",
           border: "border-rose-300",
@@ -174,7 +174,7 @@ export const BIRTHDAY_DATA: BirthdayData = {
         relationship: "",
         previewHint: "Birthday message inside ✨",
         message:
-          "Happiest Birthday, Den! Wishing you another wonderful year filled with joy, laughter, and everything your heart desires. Hope you have the most special day and enjoy every moment!",
+          "Happiest Birthday, Sam! Wishing you another wonderful year filled with joy, laughter, and everything your heart desires. Hope you have the most special day and enjoy every moment!",
         envelopeColor: {
           bg: "from-purple-100 to-indigo-200",
           border: "border-purple-300",
@@ -186,38 +186,20 @@ export const BIRTHDAY_DATA: BirthdayData = {
         signature: "— Harshini",
         date: "Today, 11:15 AM",
       },
-      {
-        id: "msg-3",
-        senderName: "Samyuktha (Sam)",
-        relationship: "",
-        previewHint: "Birthday message inside ✨",
-        message:
-          "Happy Birthday, Den! Wishing you a fantastic year ahead filled with happiness, good health, and wonderful memories. Have an incredible celebration and enjoy every moment!",
-        envelopeColor: {
-          bg: "from-amber-100 to-yellow-200",
-          border: "border-amber-300",
-          accent: "text-amber-800",
-          flap: "bg-amber-200",
-          seal: "bg-amber-600",
-          sealIcon: "✨",
-        },
-        signature: "— Sam",
-        date: "Today, 12:30 PM",
-      },
     ],
   },
 
   gameSection: {
     heading: "Okay, Enough Emotions... TIME TO PLAY! 😂",
     subheading: "Let's see how long you can survive!",
-    birdName: "Flying Den",
-    gameOverTitle: "Happy Birthday, Den! 😂",
+    birdName: "Flying Sam",
+    gameOverTitle: "Happy Birthday, Sam! 😂",
     gameOverSubtitle: "You are still the best, even if you can't fly!",
     scoreTiers: [
-      { min: 0, max: 5, message: "Den, are you even trying? 😭", emoji: "💀" },
+      { min: 0, max: 5, message: "Sam, are you even trying? 😭", emoji: "💀" },
       { min: 6, max: 15, message: "Not bad! You have some survival skills! 😉", emoji: "⚡" },
       { min: 16, max: 30, message: "Okay, someone is actually good at this! 🔥", emoji: "🚀" },
-      { min: 31, max: 9999, message: "LEGENDARY DEN! 🏆 UNSTOPPABLE!", emoji: "👑" },
+      { min: 31, max: 9999, message: "LEGENDARY SAM! 🏆 UNSTOPPABLE!", emoji: "👑" },
     ],
   },
 };

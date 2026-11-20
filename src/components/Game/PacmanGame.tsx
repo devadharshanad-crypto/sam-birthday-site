@@ -806,9 +806,9 @@ export const PacmanGame: React.FC = () => {
                   setScore((s) => s + 200);
                   soundEffects.playGhostEatSound();
                   fireHeartBurst(0.5, 0.4);
-                  setBonusNotification(`✨ Den tagged ${f.name}! +200`);
+                  setBonusNotification(`✨ Sam tagged ${f.name}! +200`);
                   const catchPhrases = [
-                    `You caught me, Den! 🎉`,
+                    `You caught me, Sam! 🎉`,
                     `Sugar rush too strong! ⚡`,
                     `Happy Birthday, Queen! 🎂`,
                   ];
@@ -817,12 +817,12 @@ export const PacmanGame: React.FC = () => {
                   setTimeout(() => setBonusNotification(null), 2000);
                   setTimeout(() => setActiveSpeech(null), 2500);
                 } else if (!f.isScared && !f.isEaten) {
-                  // Den caught by friend (Deva or Harshini)
+                  // Sam caught by friend (Deva or Harshini)
                   soundEffects.playPacDeathSound();
                   deathFreezeTimerRef.current = Date.now() + 900; // 900ms visual hit pause
 
                   const bumpsPhrases = [
-                    `Birthday bumps, Den! 💥😂`,
+                    `Birthday bumps, Sam! 💥😂`,
                     `Time for birthday bumps! 🎂👊`,
                     `Count the birthday bumps! 💥🎉`,
                   ];
@@ -948,7 +948,7 @@ export const PacmanGame: React.FC = () => {
           Pac-Man: Escape Your Friends! 🏃‍♀️💨
         </h2>
         <p className="mt-2 text-stone-600 text-xs sm:text-base leading-relaxed">
-          Deva & Harshini are chasing Den to give her birthday bumps! Collect all the birthday treats and outsmart them!
+          Deva & Harshini are chasing Sam to give her birthday bumps! Collect all the birthday treats and outsmart them!
         </p>
       </div>
 
@@ -1031,7 +1031,7 @@ export const PacmanGame: React.FC = () => {
               </h3>
 
               <p className="text-stone-300 text-xs mt-2 max-w-xs leading-relaxed">
-                Use Arrow Keys, WASD, or on-screen buttons to guide Den. Collect all the cake slices before Deva & Harshini catch you!
+                Use Arrow Keys, WASD, or on-screen buttons to guide Sam. Collect all the cake slices before Deva & Harshini catch you!
               </p>
 
               <div className="mt-4 flex items-center gap-2 text-xs text-amber-200 bg-white/10 px-3 py-1 rounded-full">
@@ -1061,7 +1061,7 @@ export const PacmanGame: React.FC = () => {
               </h3>
 
               <p className="text-stone-300 text-xs mt-1 max-w-xs italic">
-                They caught Den for the legendary birthday bumps! 💥🎂
+                They caught Sam for the legendary birthday bumps! 💥🎂
               </p>
 
               <div className="mt-4 flex items-center gap-6">
@@ -1098,7 +1098,7 @@ export const PacmanGame: React.FC = () => {
               </h3>
 
               <p className="text-emerald-300 text-xs mt-1 font-semibold">
-                Den collected all the birthday treats! Outstanding!
+                Sam collected all the birthday treats! Outstanding!
               </p>
 
               <motion.button

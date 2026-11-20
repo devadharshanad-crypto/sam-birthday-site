@@ -36,7 +36,7 @@ export const BirthdayExperience: React.FC<BirthdayExperienceProps> = ({ onRewrap
             </span>
             <div className="flex flex-col">
               <span className="font-['Playfair_Display',serif] text-base sm:text-lg font-black text-rose-950 tracking-wide">
-                DEN'S SURPRISE
+                SAMYUKTHA'S SURPRISE
               </span>
               <span className="text-[10px] uppercase font-mono text-stone-400 tracking-wider">
                 Digital Birthday Gift
@@ -69,7 +69,7 @@ export const BirthdayExperience: React.FC<BirthdayExperienceProps> = ({ onRewrap
               href="#playtime"
               className="hover:text-rose-700 transition-colors py-1 border-b-2 border-transparent hover:border-rose-400"
             >
-              Flying Den
+              Flying Sam
             </a>
           </nav>
           <MusicController onRewrap={onRewrap} />
@@ -102,7 +102,7 @@ export const BirthdayExperience: React.FC<BirthdayExperienceProps> = ({ onRewrap
           </div>
 
           <h3 className="font-['Playfair_Display',serif] text-2xl sm:text-4xl font-bold text-stone-900">
-            May this year be your happiest chapter yet, Den!
+            May this year be your happiest chapter yet, Samyuktha!
           </h3>
 
           <p className="text-stone-600 text-sm sm:text-base leading-relaxed max-w-lg mx-auto font-light">
@@ -132,7 +132,7 @@ export const BirthdayExperience: React.FC<BirthdayExperienceProps> = ({ onRewrap
           </div>
 
           <p className="text-xs text-stone-400 font-mono pt-8">
-            Den's Birthday Surprise Experience • {new Date().getFullYear()}
+            Samyuktha's Birthday Surprise Experience • {new Date().getFullYear()}
           </p>
         </div>
       </footer>

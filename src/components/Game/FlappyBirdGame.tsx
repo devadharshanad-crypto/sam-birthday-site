@@ -500,17 +500,17 @@ export const FlappyBirdGame: React.FC = () => {
             >
               <img
                 src={BIRTHDAY_DATA.recipient.avatarUrl}
-                alt="Den Avatar"
+                alt="Sam Avatar"
                 className="w-full h-full object-cover"
               />
             </motion.div>
 
             <h3 className="font-['Playfair_Display',serif] text-3xl font-black text-amber-300 drop-shadow-md">
-              FLYING DEN! 🐦
+              FLYING SAM! 🐦
             </h3>
 
             <p className="text-stone-200 text-xs sm:text-sm mt-2 max-w-xs leading-relaxed">
-              Tap anywhere or press <kbd className="px-2 py-0.5 rounded bg-stone-800 border border-stone-600 text-amber-300 font-mono text-xs">SPACE</kbd> to flap Den over the birthday candles!
+              Tap anywhere or press <kbd className="px-2 py-0.5 rounded bg-stone-800 border border-stone-600 text-amber-300 font-mono text-xs">SPACE</kbd> to flap Sam over the birthday candles!
             </p>
 
             <div className="mt-4 flex items-center gap-2 text-xs text-amber-200 bg-black/40 px-3 py-1 rounded-full border border-amber-400/30">
@@ -582,7 +582,7 @@ export const FlappyBirdGame: React.FC = () => {
             className="w-full max-w-[500px] py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-rose-400 text-stone-950 font-bold text-base shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer sm:hidden"
           >
             <ArrowUp className="w-5 h-5 animate-bounce" />
-            <span>TAP TO FLAP DEN!</span>
+            <span>TAP TO FLAP SAM!</span>
           </button>
         )}
         <p className="text-xs text-stone-400 font-mono text-center">

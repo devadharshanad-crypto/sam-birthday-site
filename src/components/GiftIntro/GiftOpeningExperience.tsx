@@ -272,7 +272,7 @@ export const GiftOpeningExperience: React.FC<GiftOpeningExperienceProps> = ({ on
             {/* Celebration Revealed Text */}
             <div className="mt-4 text-center">
               <h2 className="font-['Playfair_Display',serif] text-2xl sm:text-4xl font-black text-amber-200 drop-shadow-md">
-                HAPPY BIRTHDAY, DEN! 🎂
+                HAPPY BIRTHDAY, SAMYUKTHA! 🎂
               </h2>
               <p className="text-rose-200 text-xs sm:text-sm font-medium mt-1">
                 Your present has officially opened!
@@ -287,7 +287,7 @@ export const GiftOpeningExperience: React.FC<GiftOpeningExperienceProps> = ({ on
                   onClick={onUnwrapped}
                   className="mt-4 px-6 py-2.5 rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-amber-500 text-stone-950 font-black text-sm shadow-xl flex items-center gap-2 mx-auto cursor-pointer hover:scale-105 active:scale-95 transition-transform"
                 >
-                  <span>Step Inside Den's Birthday World ❤️</span>
+                  <span>Step Inside Sam's Birthday World ❤️</span>
                   <ChevronRight className="w-4 h-4" />
                 </motion.button>
               )}
@@ -602,7 +602,7 @@ export const GiftOpeningExperience: React.FC<GiftOpeningExperienceProps> = ({ on
 
                 <div className="space-y-1 mb-5">
                   <p className="font-['Caveat',cursive] text-4xl sm:text-5xl text-rose-800 font-bold leading-tight">
-                    For Den ❤️
+                    For Samyuktha (Sam) ❤️
                   </p>
                   <p className="text-xs sm:text-sm text-stone-600 font-medium">
                     {BIRTHDAY_DATA.giftScreen.introHint}

@@ -127,7 +127,7 @@ export const BirthdayMessageGallery: React.FC = () => {
                 {/* Salutation */}
                 <div className="mb-6 border-b border-amber-900/10 pb-3 flex items-baseline justify-between">
                   <h3 className="font-['Playfair_Display',serif] text-2xl sm:text-3xl font-black text-rose-950">
-                    Dearest Den,
+                    Dearest Samyuktha,
                   </h3>
                   <span className="text-xs font-mono text-stone-400">
                     {activeMessage.date}
