@@ -110,6 +110,16 @@ interface FriendGhost {
 
 export const PacmanGame: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const denFaceImgRef = useRef<HTMLImageElement | null>(null);
+
+  // Preload Den's face image for the Pac-Man character
+  useEffect(() => {
+    const img = new Image();
+    img.src = '/den-face.png';
+    img.onload = () => {
+      denFaceImgRef.current = img;
+    };
+  }, []);
 
   const [gameState, setGameState] = useState<'idle' | 'playing' | 'gameover' | 'victory'>('idle');
   const [score, setScore] = useState<number>(0);
@@ -153,12 +163,12 @@ export const PacmanGame: React.FC = () => {
     mouthDir: 1,
   });
 
-  // Friends / Ghosts state: Strict corridor tile-to-tile movement
+  // Friends / Ghosts state: Deva & Harshini
   const friendsRef = useRef<FriendGhost[]>([
     {
-      id: 'maya',
-      name: 'Maya',
-      color: '#f43f5e', // Pink
+      id: 'deva',
+      name: 'Deva',
+      color: '#f43f5e', // Vibrant Rose / Red
       x: 9,
       y: 8,
       tileX: 9,
@@ -173,9 +183,9 @@ export const PacmanGame: React.FC = () => {
       isEaten: false,
     },
     {
-      id: 'alex',
-      name: 'Alex',
-      color: '#f59e0b', // Gold / Amber
+      id: 'harshini',
+      name: 'Harshini',
+      color: '#a855f7', // Vibrant Purple / Violet
       x: 8,
       y: 8,
       tileX: 8,
@@ -186,40 +196,6 @@ export const PacmanGame: React.FC = () => {
       dirY: 0,
       speed: 0.038,
       personality: 'ambusher',
-      isScared: false,
-      isEaten: false,
-    },
-    {
-      id: 'sam',
-      name: 'Sam',
-      color: '#a855f7', // Purple
-      x: 10,
-      y: 8,
-      tileX: 10,
-      tileY: 8,
-      targetTileX: 10,
-      targetTileY: 8,
-      dirX: 1,
-      dirY: 0,
-      speed: 0.038,
-      personality: 'flanker',
-      isScared: false,
-      isEaten: false,
-    },
-    {
-      id: 'jordan',
-      name: 'Jordan',
-      color: '#10b981', // Emerald
-      x: 9,
-      y: 7,
-      tileX: 9,
-      tileY: 7,
-      targetTileX: 9,
-      targetTileY: 7,
-      dirX: 0,
-      dirY: -1,
-      speed: 0.038,
-      personality: 'wildcard',
       isScared: false,
       isEaten: false,
     },
@@ -274,16 +250,14 @@ export const PacmanGame: React.FC = () => {
     playerRef.current.nextDirY = 0;
     playerRef.current.speed = 0.052;
 
-    // Reset friends cleanly to open central corridor
+    // Reset friends cleanly to open central corridor (Deva & Harshini)
     const starts = [
       { x: 9, y: 8, dx: -1, dy: 0 },
       { x: 8, y: 8, dx: 1, dy: 0 },
-      { x: 10, y: 8, dx: 1, dy: 0 },
-      { x: 9, y: 7, dx: 0, dy: -1 },
     ];
 
     friendsRef.current.forEach((f, idx) => {
-      const s = starts[idx];
+      const s = starts[idx] || starts[0];
       f.x = s.x;
       f.y = s.y;
       f.tileX = s.x;
@@ -539,10 +513,11 @@ export const PacmanGame: React.FC = () => {
           }
         }
 
-        // Draw Player (Den)
+        // Draw Player (Den) - Featuring Den's Real Photo Face!
         const p = playerRef.current;
         const px = p.x * tileSize + tileSize / 2;
         const py = p.y * tileSize + tileSize / 2;
+        const radius = 10;
 
         ctx.save();
         ctx.translate(px, py);
@@ -552,36 +527,87 @@ export const PacmanGame: React.FC = () => {
         if (p.dirX === -1) angle = Math.PI;
         if (p.dirY === 1) angle = Math.PI / 2;
         if (p.dirY === -1) angle = -Math.PI / 2;
-        ctx.rotate(angle);
 
         p.mouthAngle += 0.08 * p.mouthDir;
         if (p.mouthAngle > 0.45 || p.mouthAngle < 0.05) p.mouthDir *= -1;
 
-        // Pac-Girl chomp body
-        ctx.fillStyle = '#fed7aa';
+        // Sugar Rush glowing aura
+        if (powerCakeTimerRef.current > 0) {
+          ctx.save();
+          ctx.shadowColor = '#f43f5e';
+          ctx.shadowBlur = 12;
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius + 2, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Golden Outer Ring / Halo
         ctx.beginPath();
-        ctx.arc(0, 0, 10, p.mouthAngle, Math.PI * 2 - p.mouthAngle);
-        ctx.lineTo(0, 0);
+        ctx.arc(0, 0, radius + 1.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#f59e0b';
         ctx.fill();
 
-        // Glasses
-        ctx.strokeStyle = '#451a03';
-        ctx.lineWidth = 1.8;
+        // Den's Face Circular Photo Avatar
+        ctx.save();
         ctx.beginPath();
-        ctx.arc(3, -3, 3, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.clip();
 
-        // Cute Birthday Bow
-        ctx.fillStyle = '#ec4899';
-        ctx.beginPath();
-        ctx.moveTo(0, -9);
-        ctx.lineTo(-4, -13);
-        ctx.lineTo(4, -13);
-        ctx.closePath();
-        ctx.fill();
+        if (denFaceImgRef.current && denFaceImgRef.current.complete && denFaceImgRef.current.naturalWidth > 0) {
+          try {
+            ctx.drawImage(denFaceImgRef.current, -radius, -radius, radius * 2, radius * 2);
+          } catch {
+            ctx.fillStyle = '#fed7aa';
+            ctx.fill();
+          }
+        } else {
+          ctx.fillStyle = '#fed7aa';
+          ctx.fill();
+        }
         ctx.restore();
 
-        // 3. FRIENDS TILE-TO-TILE INTELLIGENT NAVIGATION (STRICT CORRIDORS)
+        // Pac-Man Chomp Mouth Slice (chomps in travel direction!)
+        if (p.dirX !== 0 || p.dirY !== 0) {
+          ctx.save();
+          ctx.rotate(angle);
+          ctx.fillStyle = '#0c0a20'; // matches dark maze background
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, radius + 2, -p.mouthAngle, p.mouthAngle, false);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Mini Birthday Crown on Den's head
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.moveTo(-4, -radius + 1);
+        ctx.lineTo(-6, -radius - 4);
+        ctx.lineTo(-2, -radius - 2);
+        ctx.lineTo(0, -radius - 5);
+        ctx.lineTo(2, -radius - 2);
+        ctx.lineTo(6, -radius - 4);
+        ctx.lineTo(4, -radius + 1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+
+        // Golden Ring outline
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.restore();
+
+        // 3. FRIENDS TILE-TO-TILE INTELLIGENT NAVIGATION (DEVA & HARSHINI)
         const friends = friendsRef.current;
         friends.forEach((f) => {
           if (gameStateRef.current === 'playing') {
@@ -614,30 +640,22 @@ export const PacmanGame: React.FC = () => {
                     ].filter((m) => !isWall((f.tileX + m.dx + cols) % cols, f.tileY + m.dy));
 
               if (validMoves.length > 0) {
-                // Calculate target tile according to personality
+                // Calculate target tile according to friend personality
                 let targetX = p.tileX;
                 let targetY = p.tileY;
 
                 if (f.isScared) {
-                  // Run away from Den!
+                  // Run away from Den in Sugar Rush mode!
                   targetX = (cols - 1 - p.tileX);
                   targetY = (rows - 1 - p.tileY);
                 } else if (f.personality === 'ambusher') {
-                  // Alex anticipates Den's path
+                  // Harshini anticipates Den's path (4 tiles ahead)
                   targetX = (p.tileX + p.dirX * 4 + cols) % cols;
                   targetY = p.tileY + p.dirY * 4;
-                } else if (f.personality === 'flanker') {
-                  // Sam pincers Den
-                  const maya = friends[0];
-                  targetX = (2 * p.tileX - maya.tileX + cols) % cols;
-                  targetY = 2 * p.tileY - maya.tileY;
-                } else if (f.personality === 'wildcard') {
-                  // Jordan roams or chases
-                  const dist = Math.hypot(f.tileX - p.tileX, f.tileY - p.tileY);
-                  if (dist < 6) {
-                    targetX = 1;
-                    targetY = rows - 2;
-                  }
+                } else {
+                  // Deva persistently chases Den's trail
+                  targetX = p.tileX;
+                  targetY = p.tileY;
                 }
 
                 // Choose valid move that minimizes distance to target
@@ -684,23 +702,35 @@ export const PacmanGame: React.FC = () => {
                 // Den tags friend!
                 f.isEaten = true;
                 f.isScared = false;
-                f.x = 9;
+                f.x = f.name === 'Deva' ? 9 : 8;
                 f.y = 8;
-                f.tileX = 9;
+                f.tileX = f.x;
                 f.tileY = 8;
-                f.targetTileX = 9;
+                f.targetTileX = f.x;
                 f.targetTileY = 8;
                 setScore((s) => s + 200);
                 soundEffects.playGhostEatSound();
                 fireHeartBurst(0.5, 0.4);
                 setBonusNotification(`✨ Den tagged ${f.name}! +200`);
-                setActiveSpeech({ name: f.name, text: 'You caught me! 🎉' });
+                const catchPhrases = [
+                  `You caught me, Den! 🎉`,
+                  `Sugar rush too strong! ⚡`,
+                  `Happy Birthday, Queen! 🎂`,
+                ];
+                const text = catchPhrases[Math.floor(Math.random() * catchPhrases.length)];
+                setActiveSpeech({ name: f.name, text });
                 setTimeout(() => setBonusNotification(null), 2000);
                 setTimeout(() => setActiveSpeech(null), 2500);
               } else if (!f.isScared && !f.isEaten) {
-                // Den caught by friend
+                // Den caught by Deva or Harshini
                 soundEffects.playPacDeathSound();
-                setActiveSpeech({ name: f.name, text: 'Group hug, Den! ❤️' });
+                const hugPhrases = [
+                  `Group hug, Den! ❤️`,
+                  `Happy Birthday, Den! 🎂`,
+                  `Gotcha, Birthday Queen! ✨`,
+                ];
+                const text = hugPhrases[Math.floor(Math.random() * hugPhrases.length)];
+                setActiveSpeech({ name: f.name, text });
                 setTimeout(() => setActiveSpeech(null), 2500);
 
                 setLives((l) => {
@@ -720,13 +750,15 @@ export const PacmanGame: React.FC = () => {
                     playerRef.current.dirY = 0;
 
                     friendsRef.current.forEach((fr, idx) => {
-                      const sx = 8 + (idx % 3);
+                      const sx = idx === 0 ? 9 : 8;
                       fr.x = sx;
                       fr.y = 8;
                       fr.tileX = sx;
                       fr.tileY = 8;
                       fr.targetTileX = sx;
                       fr.targetTileY = 8;
+                      fr.dirX = idx === 0 ? -1 : 1;
+                      fr.dirY = 0;
                     });
                   }
                   return remaining;
@@ -824,7 +856,7 @@ export const PacmanGame: React.FC = () => {
           Pac-Man: Escape Your Friends! 🏃‍♀️💨
         </h2>
         <p className="mt-2 text-stone-600 text-xs sm:text-base leading-relaxed">
-          Maya, Alex, Sam & Jordan are chasing Den to give her birthday hugs! Collect all the birthday treats and outsmart them!
+          Deva & Harshini are chasing Den to give her birthday hugs! Collect all the birthday treats and outsmart them!
         </p>
       </div>
 
@@ -907,7 +939,7 @@ export const PacmanGame: React.FC = () => {
               </h3>
 
               <p className="text-stone-300 text-xs mt-2 max-w-xs leading-relaxed">
-                Use Arrow Keys, WASD, or on-screen buttons to guide Den. Collect all the cake slices before Maya, Alex, Sam & Jordan catch you!
+                Use Arrow Keys, WASD, or on-screen buttons to guide Den. Collect all the cake slices before Deva & Harshini catch you!
               </p>
 
               <div className="mt-4 flex items-center gap-2 text-xs text-amber-200 bg-white/10 px-3 py-1 rounded-full">
@@ -933,11 +965,11 @@ export const PacmanGame: React.FC = () => {
               <span className="text-4xl animate-bounce">🎂 Group Hug! 😂</span>
 
               <h3 className="font-['Playfair_Display',serif] text-2xl font-black text-rose-400 mt-2">
-                Your Friends Caught You!
+                Deva & Harshini Caught You!
               </h3>
 
               <p className="text-stone-300 text-xs mt-1 max-w-xs italic">
-                They just wanted to sing Happy Birthday at the top of their lungs!
+                They just wanted to give Den the biggest birthday group hug! ❤️
               </p>
 
               <div className="mt-4 flex items-center gap-6">
@@ -1021,18 +1053,14 @@ export const PacmanGame: React.FC = () => {
         </div>
 
         {/* Legend of Characters */}
-        <div className="mt-3 pt-3 border-t border-indigo-950 flex flex-wrap items-center justify-between text-[10px] text-stone-300">
-          <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-rose-500" /> Maya (Chaser)
+        <div className="mt-3 pt-3 border-t border-indigo-950 flex items-center justify-around text-xs text-stone-200">
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-sm shadow-rose-500/50" />
+            <strong className="text-white">Deva</strong> (Chaser 🏃‍♂️)
           </span>
-          <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-amber-500" /> Alex (Ambusher)
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-purple-500" /> Sam (Flanker)
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" /> Jordan (Wildcard)
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-purple-500 shadow-sm shadow-purple-500/50" />
+            <strong className="text-white">Harshini</strong> (Ambusher 🕵️‍♀️)
           </span>
         </div>
       </div>

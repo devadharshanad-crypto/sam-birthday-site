@@ -58,7 +58,7 @@ export const BirthdayMessageGallery: React.FC = () => {
       </div>
 
       {/* Grid of Sealed Envelopes */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+      <div className={`grid grid-cols-1 ${friends.length === 2 ? 'sm:grid-cols-2 max-w-2xl mx-auto' : friends.length === 3 ? 'sm:grid-cols-3 max-w-5xl mx-auto' : 'sm:grid-cols-2 lg:grid-cols-4'} gap-6 sm:gap-8`}>
         {friends.map((friend: FriendMessage, index: number) => (
           <EnvelopeCard
             key={friend.id}
