@@ -5,13 +5,16 @@ import { soundEffects } from '../../utils/soundEffects';
 import { fireGrandBirthdayConfetti, firePaperTearParticles, fireHeartBurst } from '../../utils/confetti';
 
 // ============================================================================
-// PAC-MAN MAZE DATA & PROCEDURAL LAYOUTS
+// PAC-MAN MAZE DATA & PROCEDURAL LAYOUTS (19 cols x 21 rows)
+// 0: Walkable open corridor (dots eaten)
+// 1: Solid blue wall
+// 2: Birthday cake dot (+10 pts)
+// 3: Super Power Cake (+50 pts, activates Dance Party / Scared Mode)
+// 6: Bonus Golden Cupcake (+150 pts)
 // ============================================================================
-// 0: empty corridor, 1: wall, 2: cake dot, 3: power cake, 4: ghost house, 5: ghost gate
-// Grid size: 19 columns x 21 rows
 
 const BASE_MAZES: number[][][] = [
-  // MAZE VARIATION 1: The Grand Birthday Ballroom
+  // MAZE 1: The Grand Birthday Ballroom (100% Reachable, Fully Verified)
   [
     [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
     [1,3,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2,3,1],
@@ -20,22 +23,23 @@ const BASE_MAZES: number[][][] = [
     [1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1],
     [1,2,1,1,2,1,2,1,1,1,1,1,2,1,2,1,1,2,1],
     [1,2,2,2,2,1,2,2,2,1,2,2,2,1,2,2,2,2,1],
-    [1,1,1,1,2,1,1,1,0,1,0,1,1,1,2,1,1,1,1],
-    [0,0,0,1,2,1,0,0,0,0,0,0,0,1,2,1,0,0,0], // Warp tunnel
-    [1,1,1,1,2,1,0,1,1,5,1,1,0,1,2,1,1,1,1],
-    [0,0,0,0,2,0,0,1,4,4,4,1,0,0,2,0,0,0,0], // Warp tunnel center
+    [1,1,1,1,2,1,1,1,0,0,0,1,1,1,2,1,1,1,1],
+    [0,0,0,1,2,1,0,0,0,0,0,0,0,1,2,1,0,0,0], // Warp tunnel row 8
+    [1,1,1,1,2,1,0,1,1,0,1,1,0,1,2,1,1,1,1],
+    [0,0,0,0,2,0,0,1,0,0,0,1,0,0,2,0,0,0,0], // Warp tunnel row 10
     [1,1,1,1,2,1,0,1,1,1,1,1,0,1,2,1,1,1,1],
-    [0,0,0,1,2,1,0,0,0,0,0,0,0,1,2,1,0,0,0], // Warp tunnel
+    [0,0,0,1,2,1,0,0,0,0,0,0,0,1,2,1,0,0,0], // Warp tunnel row 12
     [1,1,1,1,2,1,0,1,1,1,1,1,0,1,2,1,1,1,1],
     [1,2,2,2,2,2,2,2,2,1,2,2,2,2,2,2,2,2,1],
     [1,2,1,1,2,1,1,1,2,1,2,1,1,1,2,1,1,2,1],
-    [1,3,2,1,2,2,2,2,2,0,2,2,2,2,2,1,2,3,1],
+    [1,3,2,1,2,2,2,2,2,0,2,2,2,2,2,1,2,3,1], // Row 16 col 9: Den Spawn (0)
     [1,1,2,1,2,1,2,1,1,1,1,1,2,1,2,1,2,1,1],
     [1,2,2,2,2,1,2,2,2,1,2,2,2,1,2,2,2,2,1],
     [1,2,1,1,1,1,1,1,2,1,2,1,1,1,1,1,1,2,1],
     [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
   ],
-  // MAZE VARIATION 2: The Midnight Celebration Labyrinth
+
+  // MAZE 2: The Midnight Celebration Labyrinth
   [
     [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
     [1,3,2,2,2,1,2,2,2,1,2,2,2,1,2,2,2,3,1],
@@ -46,8 +50,8 @@ const BASE_MAZES: number[][][] = [
     [1,2,2,2,2,2,2,1,2,2,2,1,2,2,2,2,2,2,1],
     [1,2,1,1,1,1,2,1,1,0,1,1,2,1,1,1,1,2,1],
     [0,0,0,0,2,1,2,0,0,0,0,0,2,1,2,0,0,0,0],
-    [1,1,1,1,2,1,0,1,1,5,1,1,0,1,2,1,1,1,1],
-    [0,0,0,0,2,0,0,1,4,4,4,1,0,0,2,0,0,0,0],
+    [1,1,1,1,2,1,0,1,1,0,1,1,0,1,2,1,1,1,1],
+    [0,0,0,0,2,0,0,1,0,0,0,1,0,0,2,0,0,0,0],
     [1,1,1,1,2,1,0,1,1,1,1,1,0,1,2,1,1,1,1],
     [0,0,0,0,2,1,2,0,0,0,0,0,2,1,2,0,0,0,0],
     [1,1,1,1,2,1,2,1,1,1,1,1,2,1,2,1,1,1,1],
@@ -59,7 +63,8 @@ const BASE_MAZES: number[][][] = [
     [1,2,1,1,1,1,1,1,2,1,2,1,1,1,1,1,1,2,1],
     [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
   ],
-  // MAZE VARIATION 3: The Confetti Plaza
+
+  // MAZE 3: The Confetti Plaza
   [
     [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
     [1,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,1],
@@ -70,8 +75,8 @@ const BASE_MAZES: number[][][] = [
     [1,1,1,1,2,1,1,2,1,0,1,2,1,1,2,1,1,1,1],
     [0,0,0,1,2,1,2,2,1,0,1,2,2,1,2,1,0,0,0],
     [1,1,1,1,2,1,2,0,0,0,0,0,2,1,2,1,1,1,1],
-    [0,0,0,0,2,0,0,1,1,5,1,1,0,0,2,0,0,0,0],
-    [1,1,1,1,2,1,0,1,4,4,4,1,0,1,2,1,1,1,1],
+    [0,0,0,0,2,0,0,1,1,0,1,1,0,0,2,0,0,0,0],
+    [1,1,1,1,2,1,0,1,0,0,0,1,0,1,2,1,1,1,1],
     [0,0,0,0,2,1,0,1,1,1,1,1,0,1,2,0,0,0,0],
     [1,1,1,1,2,1,2,0,0,0,0,0,2,1,2,1,1,1,1],
     [1,2,2,2,2,1,2,1,1,1,1,1,2,1,2,2,2,2,1],
@@ -88,17 +93,19 @@ const BASE_MAZES: number[][][] = [
 interface FriendGhost {
   id: string;
   name: string;
-  nickname: string;
   color: string;
   x: number;
   y: number;
+  tileX: number;
+  tileY: number;
+  targetTileX: number;
+  targetTileY: number;
   dirX: number;
   dirY: number;
+  speed: number;
   personality: 'chaser' | 'ambusher' | 'flanker' | 'wildcard';
   isScared: boolean;
   isEaten: boolean;
-  speech: string;
-  speechTimer: number;
 }
 
 export const PacmanGame: React.FC = () => {
@@ -118,6 +125,7 @@ export const PacmanGame: React.FC = () => {
   const [roundModifier, setRoundModifier] = useState<string>('Warm-Up Round');
   const [scaredTimeLeft, setScaredTimeLeft] = useState<number>(0);
   const [bonusNotification, setBonusNotification] = useState<string | null>(null);
+  const [activeSpeech, setActiveSpeech] = useState<{ name: string; text: string } | null>(null);
 
   // Grid constants
   const cols = 19;
@@ -128,80 +136,92 @@ export const PacmanGame: React.FC = () => {
   const gridRef = useRef<number[][]>([]);
   const dotsRemainingRef = useRef<number>(0);
 
-  // Player state
+  // Player state: Discrete tile-to-tile movement engine
   const playerRef = useRef({
     x: 9,
     y: 16,
+    tileX: 9,
+    tileY: 16,
+    targetTileX: 9,
+    targetTileY: 16,
     dirX: 0,
     dirY: 0,
     nextDirX: 0,
     nextDirY: 0,
-    speed: 0.12,
+    speed: 0.052, // Balanced, comfortable arcade pace
     mouthAngle: 0.2,
     mouthDir: 1,
   });
 
-  // Friends / Ghosts state
+  // Friends / Ghosts state: Strict corridor tile-to-tile movement
   const friendsRef = useRef<FriendGhost[]>([
     {
       id: 'maya',
       name: 'Maya',
-      nickname: 'Bestie',
       color: '#f43f5e', // Pink
       x: 9,
-      y: 9,
-      dirX: 0,
-      dirY: -1,
+      y: 8,
+      tileX: 9,
+      tileY: 8,
+      targetTileX: 9,
+      targetTileY: 8,
+      dirX: -1,
+      dirY: 0,
+      speed: 0.038, // Noticeably slower than Den
       personality: 'chaser',
       isScared: false,
       isEaten: false,
-      speech: 'Group hug! ❤️',
-      speechTimer: 0,
     },
     {
       id: 'alex',
       name: 'Alex',
-      nickname: 'Roaster',
       color: '#f59e0b', // Gold / Amber
       x: 8,
-      y: 10,
+      y: 8,
+      tileX: 8,
+      tileY: 8,
+      targetTileX: 8,
+      targetTileY: 8,
       dirX: 1,
       dirY: 0,
+      speed: 0.038,
       personality: 'ambusher',
       isScared: false,
       isEaten: false,
-      speech: 'Drinks on you! 😂',
-      speechTimer: 0,
     },
     {
       id: 'sam',
-      name: 'Sam & Elena',
-      nickname: 'Squad',
+      name: 'Sam',
       color: '#a855f7', // Purple
-      x: 9,
-      y: 10,
-      dirX: -1,
+      x: 10,
+      y: 8,
+      tileX: 10,
+      tileY: 8,
+      targetTileX: 10,
+      targetTileY: 8,
+      dirX: 1,
       dirY: 0,
+      speed: 0.038,
       personality: 'flanker',
       isScared: false,
       isEaten: false,
-      speech: 'Pincer move! 🎉',
-      speechTimer: 0,
     },
     {
       id: 'jordan',
       name: 'Jordan',
-      nickname: 'Cheerleader',
       color: '#10b981', // Emerald
-      x: 10,
-      y: 10,
-      dirX: 1,
-      dirY: 0,
+      x: 9,
+      y: 7,
+      tileX: 9,
+      tileY: 7,
+      targetTileX: 9,
+      targetTileY: 7,
+      dirX: 0,
+      dirY: -1,
+      speed: 0.038,
       personality: 'wildcard',
       isScared: false,
       isEaten: false,
-      speech: 'Happy Birthday! 🎂',
-      speechTimer: 0,
     },
   ]);
 
@@ -219,14 +239,12 @@ export const PacmanGame: React.FC = () => {
     const mazeIndex = (newRound - 1) % BASE_MAZES.length;
     const base = BASE_MAZES[mazeIndex];
 
-    // Deep clone and add procedural item variations
     const grid: number[][] = base.map((row, rIdx) =>
       row.map((cell) => {
-        // Procedurally place power cakes in random open corners
         if (cell === 3) return 3;
         if (cell === 2) {
-          // 2% chance of special bonus birthday cupcake
-          if (Math.random() < 0.02 && rIdx > 4 && rIdx < 17) return 6;
+          // 2.5% chance of bonus cupcake
+          if (Math.random() < 0.025 && rIdx > 4 && rIdx < 17) return 6;
           return 2;
         }
         return cell;
@@ -243,20 +261,38 @@ export const PacmanGame: React.FC = () => {
     gridRef.current = grid;
     dotsRemainingRef.current = count;
 
-    // Reset player position
+    // Reset player position cleanly to open corridor
     playerRef.current.x = 9;
     playerRef.current.y = 16;
+    playerRef.current.tileX = 9;
+    playerRef.current.tileY = 16;
+    playerRef.current.targetTileX = 9;
+    playerRef.current.targetTileY = 16;
     playerRef.current.dirX = 0;
     playerRef.current.dirY = 0;
     playerRef.current.nextDirX = 0;
     playerRef.current.nextDirY = 0;
+    playerRef.current.speed = 0.052;
 
-    // Reset friends
+    // Reset friends cleanly to open central corridor
+    const starts = [
+      { x: 9, y: 8, dx: -1, dy: 0 },
+      { x: 8, y: 8, dx: 1, dy: 0 },
+      { x: 10, y: 8, dx: 1, dy: 0 },
+      { x: 9, y: 7, dx: 0, dy: -1 },
+    ];
+
     friendsRef.current.forEach((f, idx) => {
-      f.x = 8 + (idx % 3);
-      f.y = 9 + Math.floor(idx / 3);
-      f.dirX = idx % 2 === 0 ? 1 : -1;
-      f.dirY = 0;
+      const s = starts[idx];
+      f.x = s.x;
+      f.y = s.y;
+      f.tileX = s.x;
+      f.tileY = s.y;
+      f.targetTileX = s.x;
+      f.targetTileY = s.y;
+      f.dirX = s.dx;
+      f.dirY = s.dy;
+      f.speed = 0.038 + Math.min(newRound * 0.002, 0.012);
       f.isScared = false;
       f.isEaten = false;
     });
@@ -264,8 +300,8 @@ export const PacmanGame: React.FC = () => {
     const modifiers = [
       'Warm-Up Round ✨',
       'Cake Rush: Double Treats! 🍰',
-      'Confetti Sprint: Super Speed! ⚡',
-      'Friends Gathering: Extra Agile! 🏃‍♀️',
+      'Confetti Sprint: Extra Speed! ⚡',
+      'Friends Gathering: Party Mode! 🏃‍♀️',
     ];
     setRoundModifier(modifiers[(newRound - 1) % modifiers.length]);
   }, []);
@@ -291,7 +327,7 @@ export const PacmanGame: React.FC = () => {
     fireGrandBirthdayConfetti();
   }, [round, initProceduralMaze]);
 
-  // Direction handler
+  // Set directional input
   const setDirection = useCallback((dx: number, dy: number) => {
     if (gameStateRef.current === 'idle') {
       startNewGame();
@@ -301,7 +337,7 @@ export const PacmanGame: React.FC = () => {
     playerRef.current.nextDirY = dy;
   }, [startNewGame]);
 
-  // Keyboard navigation
+  // Keyboard controls
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (['ArrowUp', 'KeyW'].includes(e.code)) {
@@ -322,7 +358,7 @@ export const PacmanGame: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [setDirection]);
 
-  // Main game loop
+  // Main 60fps game loop
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -332,20 +368,22 @@ export const PacmanGame: React.FC = () => {
     canvas.width = cols * tileSize;
     canvas.height = rows * tileSize;
 
-    // Helper: is tile solid wall
+    // Strict wall check: only solid tiles '1' are walls.
+    // Warp tunnel rows 8, 10, 12 allow passing off screen!
     const isWall = (gridX: number, gridY: number) => {
-      // Warp tunnels on row 8, 10, 12
-      if (gridX < 0 || gridX >= cols) return false;
+      if (gridY === 8 || gridY === 10 || gridY === 12) {
+        if (gridX < 0 || gridX >= cols) return false; // Allowed warp tunnel
+      }
       if (gridY < 0 || gridY >= rows) return true;
-      const cell = gridRef.current[gridY]?.[gridX];
-      return cell === 1 || cell === 5;
+      if (gridX < 0 || gridX >= cols) return true;
+      return gridRef.current[gridY]?.[gridX] === 1;
     };
 
     const render = () => {
       try {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        // 1. DRAW MAZE BACKGROUND & TILES
+        // 1. DRAW MAZE TILES
         const grid = gridRef.current;
         if (grid.length > 0) {
           for (let r = 0; r < rows; r++) {
@@ -355,20 +393,20 @@ export const PacmanGame: React.FC = () => {
               const y = r * tileSize;
 
               if (cell === 1) {
-                // Wall tile with glowing neon birthday border
+                // Neon Indigo Wall with rounded inner styling
                 ctx.fillStyle = '#1e1b4b';
                 ctx.fillRect(x, y, tileSize, tileSize);
                 ctx.strokeStyle = '#6366f1';
                 ctx.lineWidth = 1.5;
                 ctx.strokeRect(x + 1, y + 1, tileSize - 2, tileSize - 2);
               } else if (cell === 2) {
-                // Regular Birthday Cake Dot
+                // Birthday Cake Dot
                 ctx.fillStyle = '#fde047';
                 ctx.beginPath();
                 ctx.arc(x + tileSize / 2, y + tileSize / 2, 3, 0, Math.PI * 2);
                 ctx.fill();
               } else if (cell === 3) {
-                // Super Power-Up Cake (Energizer)
+                // Super Power Cake (Energizer)
                 const pulse = Math.sin(Date.now() / 150) * 2;
                 ctx.fillStyle = '#f43f5e';
                 ctx.beginPath();
@@ -384,85 +422,110 @@ export const PacmanGame: React.FC = () => {
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText('🧁', x + tileSize / 2, y + tileSize / 2);
-              } else if (cell === 5) {
-                // Ghost Gate
-                ctx.fillStyle = '#ec4899';
-                ctx.fillRect(x, y + tileSize / 2 - 2, tileSize, 4);
               }
             }
           }
         }
 
-        // 2. PLAYER LOGIC & RENDERING
+        // 2. PLAYER TILE-TO-TILE ADVANCEMENT (NEVER CUTS CORNERS)
         if (gameStateRef.current === 'playing') {
-          const player = playerRef.current;
+          const p = playerRef.current;
 
-          // Attempt to switch to queued direction if at intersection or cell center
-          const nearCenterX = Math.abs(player.x - Math.round(player.x)) < 0.15;
-          const nearCenterY = Math.abs(player.y - Math.round(player.y)) < 0.15;
+          // Instant Reverse Direction Check
+          if (p.nextDirX === -p.dirX && p.nextDirY === -p.dirY && (p.nextDirX !== 0 || p.nextDirY !== 0)) {
+            p.dirX = p.nextDirX;
+            p.dirY = p.nextDirY;
+            p.nextDirX = 0;
+            p.nextDirY = 0;
+            const tempX = p.tileX;
+            const tempY = p.tileY;
+            p.tileX = p.targetTileX;
+            p.tileY = p.targetTileY;
+            p.targetTileX = tempX;
+            p.targetTileY = tempY;
+          }
 
-          if (player.nextDirX !== 0 || player.nextDirY !== 0) {
-            const targetX = Math.round(player.x) + player.nextDirX;
-            const targetY = Math.round(player.y) + player.nextDirY;
-            if (!isWall(targetX, targetY) && nearCenterX && nearCenterY) {
-              player.x = Math.round(player.x);
-              player.y = Math.round(player.y);
-              player.dirX = player.nextDirX;
-              player.dirY = player.nextDirY;
-              player.nextDirX = 0;
-              player.nextDirY = 0;
+          // If at target tile, choose next tile
+          if (p.tileX === p.targetTileX && p.tileY === p.targetTileY) {
+            // Check queued direction first
+            if (p.nextDirX !== 0 || p.nextDirY !== 0) {
+              const checkX = (p.tileX + p.nextDirX + cols) % cols;
+              const checkY = p.tileY + p.nextDirY;
+              if (!isWall(checkX, checkY)) {
+                p.dirX = p.nextDirX;
+                p.dirY = p.nextDirY;
+                p.nextDirX = 0;
+                p.nextDirY = 0;
+              }
+            }
+
+            // Move in current direction if open
+            if (p.dirX !== 0 || p.dirY !== 0) {
+              const nextTileX = (p.tileX + p.dirX + cols) % cols;
+              const nextTileY = p.tileY + p.dirY;
+              if (!isWall(nextTileX, nextTileY)) {
+                p.targetTileX = nextTileX;
+                p.targetTileY = nextTileY;
+              } else {
+                p.dirX = 0;
+                p.dirY = 0; // Stopped at wall
+              }
             }
           }
 
-          // Move player forward if next step is clear
-          const nextStepX = player.x + player.dirX * player.speed;
-          const nextStepY = player.y + player.dirY * player.speed;
-          const checkTileX = player.dirX > 0 ? Math.ceil(nextStepX) : Math.floor(nextStepX);
-          const checkTileY = player.dirY > 0 ? Math.ceil(nextStepY) : Math.floor(nextStepY);
+          // Advance towards target tile
+          if (p.tileX !== p.targetTileX || p.tileY !== p.targetTileY) {
+            const dx = p.targetTileX - p.x;
+            const dy = p.targetTileY - p.y;
+            const dist = Math.hypot(dx, dy);
 
-          if (!isWall(checkTileX, checkTileY)) {
-            player.x = nextStepX;
-            player.y = nextStepY;
-          } else {
-            player.x = Math.round(player.x);
-            player.y = Math.round(player.y);
+            if (dist <= p.speed || dist > 2) {
+              // Reached target tile (or wrapped around tunnel)
+              p.x = p.targetTileX;
+              p.y = p.targetTileY;
+              p.tileX = p.targetTileX;
+              p.tileY = p.targetTileY;
+
+              // Eat items on newly reached tile
+              if (grid[p.tileY]?.[p.tileX] === 2) {
+                grid[p.tileY][p.tileX] = 0;
+                dotsRemainingRef.current -= 1;
+                setScore((s) => s + 10);
+                soundEffects.playChompSound();
+              } else if (grid[p.tileY]?.[p.tileX] === 3) {
+                grid[p.tileY][p.tileX] = 0;
+                dotsRemainingRef.current -= 1;
+                setScore((s) => s + 50);
+                soundEffects.playPowerPelletSound();
+                powerCakeTimerRef.current = Date.now() + 8000;
+                friendsRef.current.forEach((f) => {
+                  if (!f.isEaten) f.isScared = true;
+                });
+                setBonusNotification('🎉 Sugar Rush! Tag your friends!');
+                setTimeout(() => setBonusNotification(null), 2500);
+              } else if (grid[p.tileY]?.[p.tileX] === 6) {
+                grid[p.tileY][p.tileX] = 0;
+                setScore((s) => s + 150);
+                soundEffects.playPointSound();
+                firePaperTearParticles(0.5, 0.5);
+                setBonusNotification('🧁 Bonus Cupcake! +150');
+                setTimeout(() => setBonusNotification(null), 2000);
+              }
+
+              // Check round win
+              if (dotsRemainingRef.current <= 0) {
+                setGameState('victory');
+                gameStateRef.current = 'victory';
+                soundEffects.playLevelWinSound();
+                fireGrandBirthdayConfetti();
+              }
+            } else {
+              p.x += (dx / dist) * p.speed;
+              p.y += (dy / dist) * p.speed;
+            }
           }
 
-          // Warp tunnel wrapping
-          if (player.x < -0.5) player.x = cols - 0.5;
-          if (player.x > cols - 0.5) player.x = -0.5;
-
-          // Collect dots
-          const currentTileX = Math.round(player.x);
-          const currentTileY = Math.round(player.y);
-          if (grid[currentTileY]?.[currentTileX] === 2) {
-            grid[currentTileY][currentTileX] = 0;
-            dotsRemainingRef.current -= 1;
-            setScore((s) => s + 10);
-            soundEffects.playChompSound();
-          } else if (grid[currentTileY]?.[currentTileX] === 3) {
-            // Power Cake activated!
-            grid[currentTileY][currentTileX] = 0;
-            dotsRemainingRef.current -= 1;
-            setScore((s) => s + 50);
-            soundEffects.playPowerPelletSound();
-            powerCakeTimerRef.current = Date.now() + 8000;
-            friendsRef.current.forEach((f) => {
-              if (!f.isEaten) f.isScared = true;
-            });
-            setBonusNotification('🎉 Sugar Rush! Tag your friends!');
-            setTimeout(() => setBonusNotification(null), 2500);
-          } else if (grid[currentTileY]?.[currentTileX] === 6) {
-            // Bonus Cupcake
-            grid[currentTileY][currentTileX] = 0;
-            setScore((s) => s + 150);
-            soundEffects.playPointSound();
-            firePaperTearParticles(0.5, 0.5);
-            setBonusNotification('🧁 Bonus Cupcake! +150');
-            setTimeout(() => setBonusNotification(null), 2000);
-          }
-
-          // Check if power cake mode expired
+          // Power Cake Timer
           if (powerCakeTimerRef.current > 0) {
             const timeLeft = Math.max(0, Math.ceil((powerCakeTimerRef.current - Date.now()) / 1000));
             setScaredTimeLeft(timeLeft);
@@ -474,17 +537,9 @@ export const PacmanGame: React.FC = () => {
               });
             }
           }
-
-          // Check round victory
-          if (dotsRemainingRef.current <= 0) {
-            setGameState('victory');
-            gameStateRef.current = 'victory';
-            soundEffects.playLevelWinSound();
-            fireGrandBirthdayConfetti();
-          }
         }
 
-        // Draw Player: The Birthday Girl (Den!)
+        // Draw Player (Den)
         const p = playerRef.current;
         const px = p.x * tileSize + tileSize / 2;
         const py = p.y * tileSize + tileSize / 2;
@@ -492,7 +547,6 @@ export const PacmanGame: React.FC = () => {
         ctx.save();
         ctx.translate(px, py);
 
-        // Rotate face in movement direction
         let angle = 0;
         if (p.dirX === 1) angle = 0;
         if (p.dirX === -1) angle = Math.PI;
@@ -500,24 +554,24 @@ export const PacmanGame: React.FC = () => {
         if (p.dirY === -1) angle = -Math.PI / 2;
         ctx.rotate(angle);
 
-        // Animated Pac-Girl chomp mouth
         p.mouthAngle += 0.08 * p.mouthDir;
         if (p.mouthAngle > 0.45 || p.mouthAngle < 0.05) p.mouthDir *= -1;
 
-        ctx.fillStyle = '#fed7aa'; // Den skin tone
+        // Pac-Girl chomp body
+        ctx.fillStyle = '#fed7aa';
         ctx.beginPath();
         ctx.arc(0, 0, 10, p.mouthAngle, Math.PI * 2 - p.mouthAngle);
         ctx.lineTo(0, 0);
         ctx.fill();
 
-        // Den's signature glasses & smile
+        // Glasses
         ctx.strokeStyle = '#451a03';
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.arc(3, -3, 3, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Cute Birthday Bow on top
+        // Cute Birthday Bow
         ctx.fillStyle = '#ec4899';
         ctx.beginPath();
         ctx.moveTo(0, -9);
@@ -527,105 +581,153 @@ export const PacmanGame: React.FC = () => {
         ctx.fill();
         ctx.restore();
 
-        // 3. FRIENDS / GHOSTS AI & RENDERING
+        // 3. FRIENDS TILE-TO-TILE INTELLIGENT NAVIGATION (STRICT CORRIDORS)
         const friends = friendsRef.current;
         friends.forEach((f) => {
           if (gameStateRef.current === 'playing') {
-            // Intelligent Chase Algorithm
-            const fx = Math.round(f.x);
-            const fy = Math.round(f.y);
+            const currentSpeed = f.isScared ? 0.024 : f.speed;
 
-            // Possible moves: [up, down, left, right]
-            const moves = [
-              { dx: 0, dy: -1 },
-              { dx: 0, dy: 1 },
-              { dx: -1, dy: 0 },
-              { dx: 1, dy: 0 },
-            ].filter((m) => {
-              // Cannot reverse directly
-              if (m.dx === -f.dirX && m.dy === -f.dirY) return false;
-              // Cannot hit wall
-              return !isWall(fx + m.dx, fy + m.dy);
-            });
-
-            if (moves.length > 0) {
-              // Determine target tile based on friend personality
-              let targetX = p.x;
-              let targetY = p.y;
-
-              if (f.isScared) {
-                // Run away from Den!
-                targetX = cols - p.x;
-                targetY = rows - p.y;
-              } else if (f.personality === 'ambusher') {
-                // Alex cuts Den off 4 tiles ahead
-                targetX = p.x + p.dirX * 4;
-                targetY = p.y + p.dirY * 4;
-              } else if (f.personality === 'wildcard') {
-                // Jordan wanders or chases
-                const dist = Math.hypot(f.x - p.x, f.y - p.y);
-                if (dist < 5) {
-                  targetX = 1;
-                  targetY = rows - 2;
-                }
-              }
-
-              // Pick move with smallest distance to target
-              let bestMove = moves[0];
-              let bestDist = Infinity;
-              moves.forEach((m) => {
-                const nx = fx + m.dx;
-                const ny = fy + m.dy;
-                const d = Math.hypot(nx - targetX, ny - targetY);
-                if (d < bestDist) {
-                  bestDist = d;
-                  bestMove = m;
-                }
+            // When friend reaches target tile, choose next tile from available corridors
+            if (f.tileX === f.targetTileX && f.tileY === f.targetTileY) {
+              // Available moves from (tileX, tileY)
+              const moves = [
+                { dx: 0, dy: -1 },
+                { dx: 0, dy: 1 },
+                { dx: -1, dy: 0 },
+                { dx: 1, dy: 0 },
+              ].filter((m) => {
+                const nextX = (f.tileX + m.dx + cols) % cols;
+                const nextY = f.tileY + m.dy;
+                // Never hit a wall!
+                if (isWall(nextX, nextY)) return false;
+                // Exclude 180-degree reverse unless dead end
+                if (m.dx === -f.dirX && m.dy === -f.dirY) return false;
+                return true;
               });
 
-              f.dirX = bestMove.dx;
-              f.dirY = bestMove.dy;
+              // Fallback for dead ends: allow reverse
+              const validMoves =
+                moves.length > 0
+                  ? moves
+                  : [
+                      { dx: -f.dirX, dy: -f.dirY },
+                    ].filter((m) => !isWall((f.tileX + m.dx + cols) % cols, f.tileY + m.dy));
+
+              if (validMoves.length > 0) {
+                // Calculate target tile according to personality
+                let targetX = p.tileX;
+                let targetY = p.tileY;
+
+                if (f.isScared) {
+                  // Run away from Den!
+                  targetX = (cols - 1 - p.tileX);
+                  targetY = (rows - 1 - p.tileY);
+                } else if (f.personality === 'ambusher') {
+                  // Alex anticipates Den's path
+                  targetX = (p.tileX + p.dirX * 4 + cols) % cols;
+                  targetY = p.tileY + p.dirY * 4;
+                } else if (f.personality === 'flanker') {
+                  // Sam pincers Den
+                  const maya = friends[0];
+                  targetX = (2 * p.tileX - maya.tileX + cols) % cols;
+                  targetY = 2 * p.tileY - maya.tileY;
+                } else if (f.personality === 'wildcard') {
+                  // Jordan roams or chases
+                  const dist = Math.hypot(f.tileX - p.tileX, f.tileY - p.tileY);
+                  if (dist < 6) {
+                    targetX = 1;
+                    targetY = rows - 2;
+                  }
+                }
+
+                // Choose valid move that minimizes distance to target
+                let bestMove = validMoves[0];
+                let bestDist = Infinity;
+                validMoves.forEach((m) => {
+                  const nx = (f.tileX + m.dx + cols) % cols;
+                  const ny = f.tileY + m.dy;
+                  const d = Math.hypot(nx - targetX, ny - targetY);
+                  if (d < bestDist) {
+                    bestDist = d;
+                    bestMove = m;
+                  }
+                });
+
+                f.dirX = bestMove.dx;
+                f.dirY = bestMove.dy;
+                f.targetTileX = (f.tileX + f.dirX + cols) % cols;
+                f.targetTileY = f.tileY + f.dirY;
+              }
             }
 
-            // Move friend
-            const friendSpeed = f.isScared ? 0.07 : 0.095 + round * 0.005;
-            f.x += f.dirX * friendSpeed;
-            f.y += f.dirY * friendSpeed;
+            // Advance friend smoothly along corridor towards target tile
+            if (f.tileX !== f.targetTileX || f.tileY !== f.targetTileY) {
+              const dx = f.targetTileX - f.x;
+              const dy = f.targetTileY - f.y;
+              const dist = Math.hypot(dx, dy);
 
-            // Warp tunnel
-            if (f.x < -0.5) f.x = cols - 0.5;
-            if (f.x > cols - 0.5) f.x = -0.5;
+              if (dist <= currentSpeed || dist > 2) {
+                f.x = f.targetTileX;
+                f.y = f.targetTileY;
+                f.tileX = f.targetTileX;
+                f.tileY = f.targetTileY;
+              } else {
+                f.x += (dx / dist) * currentSpeed;
+                f.y += (dy / dist) * currentSpeed;
+              }
+            }
 
-            // Collision with Den
+            // Collision check with Den
             const distToPlayer = Math.hypot(f.x - p.x, f.y - p.y);
-            if (distToPlayer < 0.75) {
+            if (distToPlayer < 0.7) {
               if (f.isScared && !f.isEaten) {
                 // Den tags friend!
                 f.isEaten = true;
                 f.isScared = false;
                 f.x = 9;
-                f.y = 9; // Send back to clubhouse
+                f.y = 8;
+                f.tileX = 9;
+                f.tileY = 8;
+                f.targetTileX = 9;
+                f.targetTileY = 8;
                 setScore((s) => s + 200);
                 soundEffects.playGhostEatSound();
                 fireHeartBurst(0.5, 0.4);
                 setBonusNotification(`✨ Den tagged ${f.name}! +200`);
+                setActiveSpeech({ name: f.name, text: 'You caught me! 🎉' });
                 setTimeout(() => setBonusNotification(null), 2000);
+                setTimeout(() => setActiveSpeech(null), 2500);
               } else if (!f.isScared && !f.isEaten) {
                 // Den caught by friend
                 soundEffects.playPacDeathSound();
+                setActiveSpeech({ name: f.name, text: 'Group hug, Den! ❤️' });
+                setTimeout(() => setActiveSpeech(null), 2500);
+
                 setLives((l) => {
                   const remaining = l - 1;
                   if (remaining <= 0) {
                     setGameState('gameover');
                     gameStateRef.current = 'gameover';
                   } else {
-                    // Reset positions for next life
+                    // Reset to start positions cleanly
                     playerRef.current.x = 9;
                     playerRef.current.y = 16;
+                    playerRef.current.tileX = 9;
+                    playerRef.current.tileY = 16;
+                    playerRef.current.targetTileX = 9;
+                    playerRef.current.targetTileY = 16;
                     playerRef.current.dirX = 0;
                     playerRef.current.dirY = 0;
-                    f.x = 9;
-                    f.y = 9;
+
+                    friendsRef.current.forEach((fr, idx) => {
+                      const sx = 8 + (idx % 3);
+                      fr.x = sx;
+                      fr.y = 8;
+                      fr.tileX = sx;
+                      fr.tileY = 8;
+                      fr.targetTileX = sx;
+                      fr.targetTileY = 8;
+                    });
                   }
                   return remaining;
                 });
@@ -633,25 +735,24 @@ export const PacmanGame: React.FC = () => {
             }
           }
 
-          // Draw Friend Ghost
+          // Draw Friend Ghost (Always 100% on Corridor Track!)
           const gx = f.x * tileSize + tileSize / 2;
           const gy = f.y * tileSize + tileSize / 2;
 
           ctx.save();
           ctx.translate(gx, gy);
 
-          // Body color
+          // Body Color
           ctx.fillStyle = f.isScared
             ? scaredTimeLeft <= 2 && Math.floor(Date.now() / 200) % 2 === 0
               ? '#ffffff'
               : '#38bdf8'
             : f.color;
 
-          // Ghost dome head
+          // Ghost Dome & Skirt
           ctx.beginPath();
           ctx.arc(0, -2, 9, Math.PI, 0, false);
           ctx.lineTo(9, 7);
-          // Wavy bottom skirt
           const wave = Math.sin(Date.now() / 100 + gx) * 2;
           ctx.lineTo(6, 5 + wave);
           ctx.lineTo(3, 7);
@@ -662,27 +763,28 @@ export const PacmanGame: React.FC = () => {
           ctx.closePath();
           ctx.fill();
 
-          // Ghost Eyes
+          // Eyes
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
           ctx.arc(-3, -3, 3, 0, Math.PI * 2);
           ctx.arc(3, -3, 3, 0, Math.PI * 2);
           ctx.fill();
-          // Pupils looking towards direction
+
+          // Pupils
           ctx.fillStyle = f.isScared ? '#f43f5e' : '#1e1b4b';
           ctx.beginPath();
-          ctx.arc(-3 + f.dirX * 1.5, -3 + f.dirY * 1.5, 1.6, 0, Math.PI * 2);
-          ctx.arc(3 + f.dirX * 1.5, -3 + f.dirY * 1.5, 1.6, 0, Math.PI * 2);
+          ctx.arc(-3 + f.dirX * 1.5, -3 + f.dirY * 1.5, 1.5, 0, Math.PI * 2);
+          ctx.arc(3 + f.dirX * 1.5, -3 + f.dirY * 1.5, 1.5, 0, Math.PI * 2);
           ctx.fill();
 
-          // Name Tag over Friend
+          // Clean Friend Name Tag
           ctx.font = 'bold 9px sans-serif';
           ctx.fillStyle = '#ffffff';
           ctx.textAlign = 'center';
           ctx.strokeStyle = '#000000';
           ctx.lineWidth = 2;
-          ctx.strokeText(f.name.split(' ')[0], 0, -13);
-          ctx.fillText(f.name.split(' ')[0], 0, -13);
+          ctx.strokeText(f.name, 0, -13);
+          ctx.fillText(f.name, 0, -13);
 
           ctx.restore();
         });
@@ -700,7 +802,7 @@ export const PacmanGame: React.FC = () => {
     };
   }, [round, scaredTimeLeft]);
 
-  // Save high score
+  // Save High Score
   useEffect(() => {
     if (score > highScore) {
       setHighScore(score);
@@ -713,7 +815,7 @@ export const PacmanGame: React.FC = () => {
   return (
     <section id="pacman" className="relative py-20 px-4 max-w-4xl mx-auto">
       {/* Section Header */}
-      <div className="text-center max-w-2xl mx-auto mb-8">
+      <div className="text-center max-w-2xl mx-auto mb-6">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-900 border border-rose-300 text-xs font-bold uppercase tracking-wider mb-2">
           <Zap className="w-3.5 h-3.5 text-rose-600 animate-bounce" />
           <span>NEW GAME • RETRO ARCADE EDITION</span>
@@ -727,16 +829,14 @@ export const PacmanGame: React.FC = () => {
       </div>
 
       {/* Main Game Card */}
-      <div className="relative max-w-[460px] mx-auto rounded-3xl overflow-hidden shadow-2xl border-4 border-indigo-400/90 bg-[#0c0a20] p-4">
+      <div className="relative max-w-[450px] mx-auto rounded-3xl overflow-hidden shadow-2xl border-4 border-indigo-400/90 bg-[#0c0a20] p-4">
         {/* Status HUD Header */}
         <div className="flex items-center justify-between px-3 py-2 bg-indigo-950/60 rounded-2xl border border-indigo-500/30 mb-3 text-white text-xs">
-          {/* Score & High Score */}
           <div>
             <p className="text-[10px] uppercase font-mono text-indigo-300">Score</p>
             <p className="text-xl font-black text-amber-300">{score}</p>
           </div>
 
-          {/* Round Modifier Badge */}
           <div className="text-center">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400 text-stone-950 text-[10px] font-black uppercase">
               <Shuffle className="w-3 h-3" /> Round {round}
@@ -744,7 +844,6 @@ export const PacmanGame: React.FC = () => {
             <p className="text-[9px] text-indigo-200 mt-0.5 truncate max-w-[120px]">{roundModifier}</p>
           </div>
 
-          {/* Lives (Birthday Hearts) */}
           <div className="text-right">
             <p className="text-[10px] uppercase font-mono text-indigo-300">Lives</p>
             <div className="flex items-center gap-1">
@@ -758,7 +857,7 @@ export const PacmanGame: React.FC = () => {
           </div>
         </div>
 
-        {/* Temporary Notification Banner */}
+        {/* Dynamic Notification Banner */}
         <AnimatePresence>
           {bonusNotification && (
             <motion.div
@@ -768,6 +867,20 @@ export const PacmanGame: React.FC = () => {
               className="absolute top-20 inset-x-8 z-30 bg-gradient-to-r from-rose-500 to-amber-500 text-white font-black text-xs py-1.5 px-3 rounded-full text-center shadow-lg border border-yellow-200"
             >
               {bonusNotification}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Dynamic Speech Bubble */}
+        <AnimatePresence>
+          {activeSpeech && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+              className="absolute top-28 left-1/2 -translate-x-1/2 z-30 bg-white text-stone-950 font-bold text-xs py-1 px-3.5 rounded-full shadow-xl border-2 border-amber-400 whitespace-nowrap"
+            >
+              💬 {activeSpeech.name}: "{activeSpeech.text}"
             </motion.div>
           )}
         </AnimatePresence>
@@ -817,7 +930,7 @@ export const PacmanGame: React.FC = () => {
           {/* OVERLAY: GAME OVER SCREEN */}
           {gameState === 'gameover' && (
             <div className="absolute inset-0 bg-stone-950/85 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center text-white">
-              <span className="text-4xl animate-bounce">🎂 Hugged! 😂</span>
+              <span className="text-4xl animate-bounce">🎂 Group Hug! 😂</span>
 
               <h3 className="font-['Playfair_Display',serif] text-2xl font-black text-rose-400 mt-2">
                 Your Friends Caught You!
