@@ -97,13 +97,10 @@ export const BIRTHDAY_DATA: BirthdayData = {
     introHint: "A little surprise has been waiting for you...",
     headline: "Ready to unwrap your birthday surprise?",
     buttonText: "Let's unwrap! ✨",
-    maxCuts: 5,
+    maxCuts: 2,
     cutPrompts: [
-      "Cut 1/5: Snip the golden ribbon...",
-      "Cut 2/5: Slicing through the outer wrap...",
-      "Cut 3/5: Tearing the paper — something's glowing inside!",
-      "Cut 4/5: Peeling back the corners...",
-      "Cut 5/5: Final cut! Stand back for the big reveal! 🎁",
+      "Cut 1/2: Snip the golden ribbon...",
+      "Cut 2/2: Final slice! Stand back for the big reveal! 🎁",
     ],
   },
 

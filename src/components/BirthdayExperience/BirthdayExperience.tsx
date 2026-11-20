@@ -4,6 +4,7 @@ import { Sparkles, Heart, Gift } from 'lucide-react';
 import { BirthdayHero } from './BirthdayHero';
 import { MemoryGallery } from './MemoryGallery';
 import { BirthdayMessageGallery } from './BirthdayMessageGallery';
+import { PacmanGame } from '../Game/PacmanGame';
 import { FlappyBirdGame } from '../Game/FlappyBirdGame';
 import { MusicController } from '../Common/MusicController';
 import { FloatingDecorations } from '../Common/FloatingDecorations';
@@ -58,14 +59,19 @@ export const BirthdayExperience: React.FC<BirthdayExperienceProps> = ({ onRewrap
               Birthday Wishes
             </a>
             <a
+              href="#pacman"
+              className="text-rose-600 hover:text-rose-700 font-bold transition-colors py-1 border-b-2 border-transparent hover:border-rose-500 flex items-center gap-1"
+            >
+              <span>Pac-Man</span>
+              <span className="text-[10px] bg-rose-100 text-rose-800 px-1.5 py-0.2 rounded-full">NEW</span>
+            </a>
+            <a
               href="#playtime"
               className="hover:text-rose-700 transition-colors py-1 border-b-2 border-transparent hover:border-rose-400"
             >
-              Play Time
+              Flying Den
             </a>
           </nav>
-
-          {/* Audio & Rewrap Controls */}
           <MusicController onRewrap={onRewrap} />
         </div>
       </header>
@@ -81,7 +87,10 @@ export const BirthdayExperience: React.FC<BirthdayExperienceProps> = ({ onRewrap
         {/* Section 3: Secret Messages From Friends */}
         <BirthdayMessageGallery />
 
-        {/* Section 4: Personalized Flappy Bird Game */}
+        {/* Section 4: NEW Pac-Man Game - Escape Your Friends! */}
+        <PacmanGame />
+
+        {/* Section 5: Personalized Flappy Bird Game */}
         <FlappyBirdGame />
       </main>
 

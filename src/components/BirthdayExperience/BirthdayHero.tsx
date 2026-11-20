@@ -347,10 +347,16 @@ export const BirthdayHero: React.FC = () => {
           <span>💌</span> Friends' Secret Letters
         </a>
         <a
+          href="#pacman"
+          className="px-5 py-2.5 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-white font-black shadow-sm hover:shadow-md text-xs sm:text-sm transition-all flex items-center gap-2 hover:-translate-y-0.5 cursor-pointer"
+        >
+          <span>🏃‍♀️</span> Pac-Man: Escape Friends!
+        </a>
+        <a
           href="#playtime"
           className="px-5 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 text-stone-950 font-black shadow-sm hover:shadow-md text-xs sm:text-sm transition-all flex items-center gap-2 hover:-translate-y-0.5 cursor-pointer"
         >
-          <span>🎮</span> Play Flying Den!
+          <span>🐦</span> Flying Den
         </a>
       </motion.div>
 

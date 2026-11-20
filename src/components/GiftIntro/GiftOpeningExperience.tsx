@@ -614,7 +614,7 @@ export const GiftOpeningExperience: React.FC<GiftOpeningExperienceProps> = ({ on
                 </h2>
 
                 <p className="text-xs text-stone-500 mb-6 leading-relaxed">
-                  Take the golden cutter and make <strong>5 slices</strong> across the gift. Watch the paper physically tear open to reveal your surprise!
+                  Take the golden cutter and make <strong>{maxCuts} slices</strong> across the gift. Watch the paper physically tear open to reveal your surprise!
                 </p>
 
                 <motion.button

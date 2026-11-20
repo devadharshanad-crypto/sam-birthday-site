@@ -8,7 +8,7 @@ interface CuttingToolProps {
   maxCuts: number;
 }
 
-export const CuttingTool: React.FC<CuttingToolProps> = ({ active, isCutting, cutCount }) => {
+export const CuttingTool: React.FC<CuttingToolProps> = ({ active, isCutting, cutCount, maxCuts }) => {
   const [pos, setPos] = useState<{ x: number; y: number }>({ x: -100, y: -100 });
   const [trail, setTrail] = useState<{ x: number; y: number; id: number }[]>([]);
 
@@ -159,7 +159,7 @@ export const CuttingTool: React.FC<CuttingToolProps> = ({ active, isCutting, cut
 
         {/* Floating Cut Tool Badge */}
         <div className="absolute -bottom-2 -left-6 bg-amber-500/90 backdrop-blur-md text-amber-950 text-[10px] font-bold px-2 py-0.5 rounded-full shadow border border-amber-200 tracking-wider">
-          CUTTER {cutCount}/5
+          CUTTER {cutCount}/{maxCuts}
         </div>
       </motion.div>
     </div>
