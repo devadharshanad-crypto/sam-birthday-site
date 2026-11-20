@@ -54,9 +54,15 @@ export const EnvelopeCard: React.FC<EnvelopeCardProps> = ({
               </span>
             )}
           </div>
-          <p className="text-[11px] font-mono text-stone-500 mt-2 uppercase tracking-wider">
-            {friend.relationship}
-          </p>
+          {friend.relationship ? (
+            <p className="text-[11px] font-mono text-stone-500 mt-2 uppercase tracking-wider">
+              {friend.relationship}
+            </p>
+          ) : (
+            <p className="text-[11px] font-mono text-stone-400 mt-2 uppercase tracking-wider">
+              Secret Letter
+            </p>
+          )}
         </div>
 
         {/* Sender Name in Handwritten Serif */}

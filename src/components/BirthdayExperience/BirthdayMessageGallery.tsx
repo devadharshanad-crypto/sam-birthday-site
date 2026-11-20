@@ -106,7 +106,10 @@ export const BirthdayMessageGallery: React.FC = () => {
                     Confidential Letter
                   </p>
                   <p className="text-xs font-semibold text-stone-700">
-                    From {activeMessage.senderName} ({activeMessage.relationship})
+                    From {activeMessage.senderName}
+                    {activeMessage.relationship && activeMessage.relationship.trim() !== '' && (
+                      <span className="text-stone-500 font-normal"> ({activeMessage.relationship})</span>
+                    )}
                   </p>
                 </div>
               </div>

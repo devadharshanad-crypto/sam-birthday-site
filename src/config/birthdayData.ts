@@ -148,15 +148,15 @@ export const BIRTHDAY_DATA: BirthdayData = {
 
   messagesSection: {
     heading: "Little Messages, A Lot of Love",
-    subheading: "Deva & Harshini have something special to tell you...",
+    subheading: "Personal birthday messages from everyone celebrating you today...",
     friends: [
       {
         id: "msg-1",
         senderName: "Deva",
-        relationship: "Your Partner in Crime",
-        previewHint: "Something sweet for your journey ahead...",
+        relationship: "",
+        previewHint: "Birthday message inside ✨",
         message:
-          "Happy Birthday, Den! Hope this year brings you endless happiness, success, laughter, and unforgettable memories. Stay the amazing, kind-hearted, and brilliant person you are! The world is so much brighter with you in it.",
+          "Happy Birthday, Den! Hope this year brings you endless happiness, good health, great success, and unforgettable memories. Stay the wonderful and genuine person you are. Have a fantastic celebration!",
         envelopeColor: {
           bg: "from-rose-100 to-pink-200",
           border: "border-rose-300",
@@ -165,16 +165,16 @@ export const BIRTHDAY_DATA: BirthdayData = {
           seal: "bg-rose-600",
           sealIcon: "❤️",
         },
-        signature: "With hugs & love, Deva",
+        signature: "— Deva",
         date: "Today, 10:00 AM",
       },
       {
         id: "msg-2",
         senderName: "Harshini",
-        relationship: "Soul Sister & Bestie",
-        previewHint: "Handle with care: contains 100% pure love...",
+        relationship: "",
+        previewHint: "Birthday message inside ✨",
         message:
-          "Happiest Birthday, Den! Another year older, but always the radiant queen. Keep smiling, keep laughing at all our inside jokes, and never stop being you. Can't wait to celebrate tonight and make more crazy memories!",
+          "Happiest Birthday, Den! Wishing you another wonderful year filled with joy, laughter, and everything your heart desires. Hope you have the most special day and enjoy every moment!",
         envelopeColor: {
           bg: "from-purple-100 to-indigo-200",
           border: "border-purple-300",
@@ -183,16 +183,16 @@ export const BIRTHDAY_DATA: BirthdayData = {
           seal: "bg-purple-600",
           sealIcon: "👑",
         },
-        signature: "Your bestie forever, Harshini",
+        signature: "— Harshini",
         date: "Today, 11:15 AM",
       },
       {
         id: "msg-3",
-        senderName: "Deva & Harshini",
-        relationship: "The Birthday Squad",
-        previewHint: "A warm cup of nostalgia & excitement...",
+        senderName: "Friend 3",
+        relationship: "",
+        previewHint: "Birthday message inside ✨",
         message:
-          "Life is so much better with a friend like you, Den! Thank you for all the memories, the madness, the late-night food runs, and uncontrollable laughter. Have the best birthday ever! We're so lucky to have you!",
+          "Happy Birthday, Den! Wishing you a year full of new opportunities, great adventures, and constant happiness. Have a truly wonderful birthday celebration!",
         envelopeColor: {
           bg: "from-amber-100 to-yellow-200",
           border: "border-amber-300",
@@ -201,8 +201,26 @@ export const BIRTHDAY_DATA: BirthdayData = {
           seal: "bg-amber-600",
           sealIcon: "✨",
         },
-        signature: "Always by your side, Deva & Harshini",
+        signature: "— Friend 3",
         date: "Today, 12:30 PM",
+      },
+      {
+        id: "msg-4",
+        senderName: "Friend 4",
+        relationship: "",
+        previewHint: "Birthday message inside ✨",
+        message:
+          "Happy Birthday, Den! May this year be your happiest and most successful yet. Keep shining bright and enjoying life to the fullest!",
+        envelopeColor: {
+          bg: "from-emerald-100 to-teal-200",
+          border: "border-emerald-300",
+          accent: "text-emerald-800",
+          flap: "bg-emerald-200",
+          seal: "bg-emerald-600",
+          sealIcon: "🍀",
+        },
+        signature: "— Friend 4",
+        date: "Today, 1:45 PM",
       },
     ],
   },
