@@ -462,14 +462,14 @@ export const FlappyBirdGame: React.FC = () => {
     <section id="playtime" className="relative py-24 px-4 max-w-4xl mx-auto">
       {/* Section Header */}
       <div className="text-center max-w-2xl mx-auto mb-10">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold uppercase tracking-wider mb-3">
-          <Gamepad2 className="w-3.5 h-3.5 text-amber-600" />
-          <span>Chapter 3: The Mini-Game</span>
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40 text-xs font-semibold uppercase tracking-wider mb-3">
+          <Gamepad2 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+          <span>Mini-Game: Flying Sam</span>
         </div>
-        <h2 className="font-['Playfair_Display',serif] text-3xl sm:text-5xl font-extrabold text-stone-900 tracking-tight">
+        <h2 className="font-['Playfair_Display',serif] text-3xl sm:text-5xl font-extrabold text-stone-900 dark:text-white tracking-tight">
           {BIRTHDAY_DATA.gameSection.heading}
         </h2>
-        <p className="mt-3 text-stone-600 text-sm sm:text-base leading-relaxed">
+        <p className="mt-3 text-stone-600 dark:text-stone-200 text-sm sm:text-base leading-relaxed font-normal">
           {BIRTHDAY_DATA.gameSection.subheading}
         </p>
       </div>

@@ -940,14 +940,14 @@ export const PacmanGame: React.FC = () => {
     <section id="pacman" className="relative py-20 px-4 max-w-4xl mx-auto">
       {/* Section Header */}
       <div className="text-center max-w-2xl mx-auto mb-6">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-900 border border-rose-300 text-xs font-bold uppercase tracking-wider mb-2">
-          <Zap className="w-3.5 h-3.5 text-rose-600 animate-bounce" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-900 dark:text-rose-300 border border-rose-300 dark:border-rose-500/40 text-xs font-bold uppercase tracking-wider mb-2">
+          <Zap className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 animate-bounce" />
           <span>NEW GAME • RETRO ARCADE EDITION</span>
         </div>
-        <h2 className="font-['Playfair_Display',serif] text-3xl sm:text-5xl font-black text-stone-900 tracking-tight">
+        <h2 className="font-['Playfair_Display',serif] text-3xl sm:text-5xl font-black text-stone-900 dark:text-white tracking-tight">
           Pac-Man: Escape Your Friends! 🏃‍♀️💨
         </h2>
-        <p className="mt-2 text-stone-600 text-xs sm:text-base leading-relaxed">
+        <p className="mt-2 text-stone-600 dark:text-stone-200 text-xs sm:text-base leading-relaxed font-normal">
           Deva & Harshini are chasing Sam to give her birthday bumps! Collect all the birthday treats and outsmart them!
         </p>
       </div>

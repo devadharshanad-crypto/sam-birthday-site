@@ -249,14 +249,14 @@ export const MemoryGallery: React.FC = () => {
     <section id="memories" className="relative py-20 px-4 max-w-6xl mx-auto">
       {/* Section Header */}
       <div className="text-center max-w-2xl mx-auto mb-14">
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold uppercase tracking-wider mb-3 shadow-xs">
-          <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40 text-xs font-semibold uppercase tracking-wider mb-3 shadow-xs">
+          <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
           <span>Chapter 1: The Scrapbook</span>
         </div>
-        <h2 className="font-['Playfair_Display',serif] text-3xl sm:text-5xl font-extrabold text-stone-900 tracking-tight">
+        <h2 className="font-['Playfair_Display',serif] text-3xl sm:text-5xl font-extrabold text-stone-900 dark:text-white tracking-tight">
           {BIRTHDAY_DATA.gallery.heading}
         </h2>
-        <p className="mt-3 text-stone-600 text-sm sm:text-base leading-relaxed">
+        <p className="mt-3 text-stone-600 dark:text-stone-200 text-sm sm:text-base leading-relaxed font-normal">
           {BIRTHDAY_DATA.gallery.subheading}
         </p>
 
@@ -273,7 +273,7 @@ export const MemoryGallery: React.FC = () => {
           </motion.button>
 
           {/* Photos Counter */}
-          <div className="inline-flex items-center gap-2 bg-white/90 backdrop-blur-md px-4 py-2 rounded-full border border-stone-200 text-xs font-semibold text-stone-700 shadow-xs">
+          <div className="inline-flex items-center gap-2 bg-white/90 dark:bg-stone-900/90 backdrop-blur-md px-4 py-2 rounded-full border border-stone-200 dark:border-stone-800 text-xs font-semibold text-stone-700 dark:text-stone-300 shadow-xs">
             <span>{photos.length} Cherished Memories</span>
           </div>
 
@@ -281,7 +281,7 @@ export const MemoryGallery: React.FC = () => {
           <button
             onClick={handleRestoreDefaults}
             title="Reset to default memories"
-            className="px-3 py-2 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-medium flex items-center gap-1 transition-all cursor-pointer"
+            className="px-3 py-2 rounded-full bg-stone-100 dark:bg-stone-800/80 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 text-xs font-medium flex items-center gap-1 transition-all cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
             <span>Restore Originals</span>
@@ -291,12 +291,12 @@ export const MemoryGallery: React.FC = () => {
 
       {/* Empty State when all photos are deleted */}
       {photos.length === 0 ? (
-        <div className="text-center py-16 px-4 bg-white/70 backdrop-blur-sm rounded-3xl border border-dashed border-amber-300 max-w-xl mx-auto shadow-sm">
+        <div className="text-center py-16 px-4 bg-white/70 dark:bg-[#181818]/90 backdrop-blur-sm rounded-3xl border border-dashed border-amber-300 dark:border-amber-500/30 max-w-xl mx-auto shadow-sm">
           <Camera className="w-12 h-12 text-amber-400 mx-auto mb-3" />
-          <h3 className="font-['Playfair_Display',serif] text-xl font-bold text-stone-800">
+          <h3 className="font-['Playfair_Display',serif] text-xl font-bold text-stone-800 dark:text-white">
             The Scrapbook is Empty!
           </h3>
-          <p className="text-xs sm:text-sm text-stone-500 mt-1 mb-5">
+          <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-300 mt-1 mb-5">
             Be the first friend to add a photo of you and Samyuktha.
           </p>
           <div className="flex items-center justify-center gap-3">
@@ -333,7 +333,7 @@ export const MemoryGallery: React.FC = () => {
                 transition: { duration: 0.3 },
               }}
               onClick={() => handleOpenPhoto(idx)}
-              className="group relative bg-white p-4 pb-6 rounded-2xl shadow-[0_15px_35px_-5px_rgba(0,0,0,0.12)] border border-stone-200/80 cursor-pointer transition-shadow hover:shadow-[0_25px_50px_-10px_rgba(0,0,0,0.22)]"
+              className="group relative bg-white dark:bg-[#181818] p-4 pb-6 rounded-2xl shadow-[0_15px_35px_-5px_rgba(0,0,0,0.12)] border border-stone-200/80 dark:border-white/10 cursor-pointer transition-shadow hover:shadow-[0_25px_50px_-10px_rgba(0,0,0,0.22)]"
             >
               {/* Scrapbook Masking Tape on Top */}
               <div
@@ -359,7 +359,7 @@ export const MemoryGallery: React.FC = () => {
               </div>
 
               {/* Photo Container */}
-              <div className="relative aspect-4/5 w-full rounded-xl overflow-hidden bg-stone-100 mb-4 mt-4">
+              <div className="relative aspect-4/5 w-full rounded-xl overflow-hidden bg-stone-100 dark:bg-stone-900 mb-4 mt-4">
                 <img
                   src={photo.url}
                   alt={photo.caption}
@@ -378,11 +378,11 @@ export const MemoryGallery: React.FC = () => {
 
               {/* Polaroid Handwritten Caption & Memory Tag */}
               <div className="px-1 space-y-2">
-                <p className="font-['Caveat',cursive] text-2xl text-stone-900 font-bold leading-tight group-hover:text-rose-700 transition-colors">
+                <p className="font-['Caveat',cursive] text-2xl text-stone-900 dark:text-white font-bold leading-tight group-hover:text-rose-700 dark:group-hover:text-rose-400 transition-colors">
                   {photo.caption}
                 </p>
 
-                <div className="flex items-center justify-between text-xs text-stone-500 pt-1 border-t border-stone-100">
+                <div className="flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 pt-1 border-t border-stone-100 dark:border-stone-800">
                   <span className="flex items-center gap-1">
                     <Calendar className="w-3 h-3 text-stone-400" />
                     {photo.date}
@@ -397,12 +397,12 @@ export const MemoryGallery: React.FC = () => {
                 <div className="flex items-center justify-between pt-2">
                   <button
                     onClick={(e) => handleLike(photo.id, e)}
-                    className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-all active:scale-95 cursor-pointer"
+                    className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/80 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60 transition-all active:scale-95 cursor-pointer"
                   >
                     <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500" />
                     <span>{likes[photo.id] || 0}</span>
                   </button>
-                  <span className="text-[11px] text-stone-400 font-medium">Click to read note</span>
+                  <span className="text-[11px] text-stone-400 dark:text-stone-500 font-medium">Click to read note</span>
                 </div>
               </div>
             </motion.div>
@@ -427,13 +427,13 @@ export const MemoryGallery: React.FC = () => {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.92, y: 25 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-xl w-full bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-stone-200 my-8 max-h-[92vh] overflow-y-auto"
+              className="relative max-w-xl w-full bg-white dark:bg-[#181818] rounded-3xl p-6 sm:p-8 shadow-2xl border border-stone-200 dark:border-white/12 my-8 max-h-[92vh] overflow-y-auto text-stone-900 dark:text-white"
             >
               {/* Close Button */}
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(false)}
-                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center justify-center transition-all cursor-pointer"
+                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 flex items-center justify-center transition-all cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -442,24 +442,24 @@ export const MemoryGallery: React.FC = () => {
                 <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-rose-500 text-white flex items-center justify-center mx-auto shadow-md mb-2">
                   <Camera className="w-6 h-6" />
                 </div>
-                <h3 className="font-['Playfair_Display',serif] text-2xl font-bold text-stone-900">
+                <h3 className="font-['Playfair_Display',serif] text-2xl font-bold text-stone-900 dark:text-white">
                   Add Your Memory with Sam ❤️
                 </h3>
-                <p className="text-xs text-stone-500 mt-1">
+                <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
                   Upload a photo of you and Sam, write your favorite story, and pin it to the scrapbook!
                 </p>
               </div>
 
               <form onSubmit={handleAddMemorySubmit} className="space-y-4">
                 {/* Photo Upload Mode Toggle: Upload file vs Image URL */}
-                <div className="flex items-center justify-center p-1 bg-stone-100 rounded-xl max-w-xs mx-auto">
+                <div className="flex items-center justify-center p-1 bg-stone-100 dark:bg-stone-800 rounded-xl max-w-xs mx-auto">
                   <button
                     type="button"
                     onClick={() => setUploadMode('upload')}
                     className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       uploadMode === 'upload'
-                        ? 'bg-white text-stone-900 shadow-sm'
-                        : 'text-stone-500 hover:text-stone-800'
+                        ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-white shadow-sm'
+                        : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
                     }`}
                   >
                     <Upload className="w-3.5 h-3.5" />
@@ -470,8 +470,8 @@ export const MemoryGallery: React.FC = () => {
                     onClick={() => setUploadMode('url')}
                     className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       uploadMode === 'url'
-                        ? 'bg-white text-stone-900 shadow-sm'
-                        : 'text-stone-500 hover:text-stone-800'
+                        ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-white shadow-sm'
+                        : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
                     }`}
                   >
                     <LinkIcon className="w-3.5 h-3.5" />
@@ -491,10 +491,10 @@ export const MemoryGallery: React.FC = () => {
                     />
                     <div
                       onClick={() => fileInputRef.current?.click()}
-                      className="border-2 border-dashed border-amber-300 hover:border-amber-500 bg-amber-50/40 rounded-2xl p-6 text-center cursor-pointer transition-colors"
+                      className="border-2 border-dashed border-amber-300 dark:border-amber-500/40 hover:border-amber-500 bg-amber-50/40 dark:bg-amber-950/20 rounded-2xl p-6 text-center cursor-pointer transition-colors"
                     >
                       {imagePreview ? (
-                        <div className="relative aspect-video max-h-48 w-full rounded-xl overflow-hidden mx-auto bg-stone-100 shadow-inner">
+                        <div className="relative aspect-video max-h-48 w-full rounded-xl overflow-hidden mx-auto bg-stone-100 dark:bg-stone-900 shadow-inner">
                           <img
                             src={imagePreview}
                             alt="Selected preview"
@@ -509,10 +509,10 @@ export const MemoryGallery: React.FC = () => {
                       ) : (
                         <div className="flex flex-col items-center justify-center py-2">
                           <Upload className="w-8 h-8 text-amber-500 mb-2" />
-                          <span className="text-xs font-bold text-stone-700">
+                          <span className="text-xs font-bold text-stone-700 dark:text-stone-300">
                             {isProcessingImage ? 'Optimizing photo...' : 'Tap to choose a photo from your device'}
                           </span>
-                          <span className="text-[11px] text-stone-400 mt-1">
+                          <span className="text-[11px] text-stone-400 dark:text-stone-500 mt-1">
                             JPG, PNG, WEBP (automatically optimized for fast loading)
                           </span>
                         </div>
@@ -521,7 +521,7 @@ export const MemoryGallery: React.FC = () => {
                   </div>
                 ) : (
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300 mb-1">
                       Direct Image URL *
                     </label>
                     <input
@@ -529,10 +529,10 @@ export const MemoryGallery: React.FC = () => {
                       placeholder="https://example.com/photo-with-sam.jpg"
                       value={imagePreview}
                       onChange={(e) => setImagePreview(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 text-sm outline-none transition-all"
+                      className="w-full px-4 py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#121212] text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900/40 text-sm outline-none transition-all"
                     />
                     {imagePreview && (
-                      <div className="mt-2 relative aspect-video max-h-36 rounded-xl overflow-hidden border border-stone-200">
+                      <div className="mt-2 relative aspect-video max-h-36 rounded-xl overflow-hidden border border-stone-200 dark:border-stone-700">
                         <img
                           src={imagePreview}
                           alt="URL preview"
@@ -546,7 +546,7 @@ export const MemoryGallery: React.FC = () => {
 
                 {/* Memory Caption */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300 mb-1">
                     Memory Title / Caption *
                   </label>
                   <input
@@ -555,14 +555,14 @@ export const MemoryGallery: React.FC = () => {
                     placeholder="e.g. Laughing our hearts out at the cafe with Sam 😂"
                     value={caption}
                     onChange={(e) => setCaption(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 text-sm outline-none transition-all"
+                    className="w-full px-4 py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#121212] text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900/40 text-sm outline-none transition-all"
                   />
                 </div>
 
                 {/* Friend Name & Date */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300 mb-1">
                       Your Name / Tag
                     </label>
                     <input
@@ -570,12 +570,12 @@ export const MemoryGallery: React.FC = () => {
                       placeholder="e.g. Harshini, Deva, etc."
                       value={friendName}
                       onChange={(e) => setFriendName(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 text-sm outline-none transition-all"
+                      className="w-full px-4 py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#121212] text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900/40 text-sm outline-none transition-all"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300 mb-1">
                       Location / Occasion
                     </label>
                     <input
@@ -583,14 +583,14 @@ export const MemoryGallery: React.FC = () => {
                       placeholder="e.g. Rooftop party, Beach trip"
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 text-sm outline-none transition-all"
+                      className="w-full px-4 py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#121212] text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900/40 text-sm outline-none transition-all"
                     />
                   </div>
                 </div>
 
                 {/* Scrapbook Tape Color Picker */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300 mb-1.5">
                     Choose Masking Tape Color
                   </label>
                   <div className="flex items-center gap-2">
@@ -601,7 +601,7 @@ export const MemoryGallery: React.FC = () => {
                         onClick={() => setSelectedTapeColor(tape.color)}
                         className={`h-7 px-3 rounded-md text-xs font-bold text-stone-800 flex items-center gap-1 border-2 transition-all cursor-pointer shadow-xs ${
                           selectedTapeColor === tape.color
-                            ? 'ring-2 ring-stone-900 scale-105 shadow-md'
+                            ? 'ring-2 ring-stone-900 dark:ring-white scale-105 shadow-md'
                             : 'opacity-70 hover:opacity-100'
                         }`}
                         style={{
@@ -618,7 +618,7 @@ export const MemoryGallery: React.FC = () => {
 
                 {/* Story / Memory Note */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300 mb-1">
                     The Story Behind This Memory (Write anything!)
                   </label>
                   <textarea
@@ -626,7 +626,7 @@ export const MemoryGallery: React.FC = () => {
                     placeholder="Remember when Sam started laughing uncontrollably and made everyone in the room laugh with her? That was unforgettable..."
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 text-sm outline-none transition-all leading-relaxed font-['Caveat',cursive] text-xl"
+                    className="w-full px-4 py-3 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#121212] text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 dark:focus:ring-amber-900/40 text-sm outline-none transition-all leading-relaxed font-['Caveat',cursive] text-xl"
                   />
                 </div>
 
@@ -635,7 +635,7 @@ export const MemoryGallery: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIsAddModalOpen(false)}
-                    className="px-4 py-2.5 rounded-full text-xs font-bold text-stone-600 hover:bg-stone-100 transition-all cursor-pointer"
+                    className="px-4 py-2.5 rounded-full text-xs font-bold text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition-all cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -671,7 +671,7 @@ export const MemoryGallery: React.FC = () => {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-3xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl border border-stone-200"
+              className="relative max-w-3xl w-full bg-white dark:bg-[#181818] rounded-3xl overflow-hidden shadow-2xl border border-stone-200 dark:border-white/12 text-stone-900 dark:text-white"
             >
               {/* Close Button */}
               <button
@@ -695,13 +695,13 @@ export const MemoryGallery: React.FC = () => {
                 <>
                   <button
                     onClick={handlePrev}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-stone-900 flex items-center justify-center transition-all cursor-pointer shadow-lg hover:scale-105"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 dark:bg-stone-800/90 hover:bg-white dark:hover:bg-stone-700 text-stone-900 dark:text-white flex items-center justify-center transition-all cursor-pointer shadow-lg hover:scale-105"
                   >
                     <ChevronLeft className="w-6 h-6" />
                   </button>
                   <button
                     onClick={handleNext}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-stone-900 flex items-center justify-center transition-all cursor-pointer shadow-lg hover:scale-105"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/90 dark:bg-stone-800/90 hover:bg-white dark:hover:bg-stone-700 text-stone-900 dark:text-white flex items-center justify-center transition-all cursor-pointer shadow-lg hover:scale-105"
                   >
                     <ChevronRight className="w-6 h-6" />
                   </button>
@@ -718,29 +718,29 @@ export const MemoryGallery: React.FC = () => {
               </div>
 
               {/* Story & Caption Details */}
-              <div className="p-6 sm:p-8 bg-white">
+              <div className="p-6 sm:p-8 bg-white dark:bg-[#181818]">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="font-mono text-xs font-bold text-amber-700 bg-amber-50 px-3 py-1 rounded-md border border-amber-200">
+                  <span className="font-mono text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-3 py-1 rounded-md border border-amber-200 dark:border-amber-500/40">
                     {photos[selectedPhotoIndex].placeholderName} • {photos[selectedPhotoIndex].location}
                   </span>
                   <button
                     onClick={(e) => handleLike(photos[selectedPhotoIndex].id, e)}
-                    className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-all cursor-pointer"
+                    className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60 hover:bg-rose-100 dark:hover:bg-rose-900/80 transition-all cursor-pointer"
                   >
                     <Heart className="w-4 h-4 fill-rose-500 text-rose-500" />
                     <span>{likes[photos[selectedPhotoIndex].id] || 0} Likes</span>
                   </button>
                 </div>
 
-                <h3 className="font-['Playfair_Display',serif] text-xl sm:text-2xl font-bold text-stone-900">
+                <h3 className="font-['Playfair_Display',serif] text-xl sm:text-2xl font-bold text-stone-900 dark:text-white">
                   {photos[selectedPhotoIndex].caption}
                 </h3>
 
-                <p className="mt-3 text-stone-700 text-sm sm:text-base font-['Caveat',cursive] text-xl leading-relaxed text-stone-800 bg-amber-50/60 p-4 rounded-xl border border-amber-200/60">
+                <p className="mt-3 text-stone-700 dark:text-stone-200 text-sm sm:text-base font-['Caveat',cursive] text-xl leading-relaxed bg-amber-50/60 dark:bg-stone-900/80 p-4 rounded-xl border border-amber-200/60 dark:border-amber-500/30">
                   "{photos[selectedPhotoIndex].note}"
                 </p>
 
-                <p className="text-right text-xs text-stone-400 mt-3 font-mono">
+                <p className="text-right text-xs text-stone-400 dark:text-stone-500 mt-3 font-mono">
                   {photos[selectedPhotoIndex].date}
                 </p>
               </div>

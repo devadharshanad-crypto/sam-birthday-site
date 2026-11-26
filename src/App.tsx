@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { GiftOpeningExperience } from './components/GiftIntro/GiftOpeningExperience';
 import { BirthdayExperience } from './components/BirthdayExperience/BirthdayExperience';
+import { ThemeProvider } from './context/ThemeContext';
 
-export const App: React.FC = () => {
+const AppContent: React.FC = () => {
   const [isRevealed, setIsRevealed] = useState<boolean>(false);
 
   const handleUnwrapped = () => {
@@ -17,7 +18,7 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#faf7f2] font-sans antialiased text-[#2c2523] selection:bg-rose-200 selection:text-rose-900">
+    <div className="w-full min-h-screen bg-[#faf7f2] dark:bg-[#08070d] font-sans antialiased text-[#2c2523] dark:text-[#f3f4f6] selection:bg-rose-200 dark:selection:bg-rose-900 selection:text-rose-900 dark:selection:text-rose-100 transition-colors duration-500">
       <AnimatePresence mode="wait">
         {!isRevealed ? (
           <motion.div
@@ -44,6 +45,14 @@ export const App: React.FC = () => {
         )}
       </AnimatePresence>
     </div>
+  );
+};
+
+export const App: React.FC = () => {
+  return (
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
   );
 };
 

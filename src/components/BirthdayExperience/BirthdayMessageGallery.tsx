@@ -161,14 +161,14 @@ export const BirthdayMessageGallery: React.FC = () => {
     <section id="messages" className="relative py-24 px-4 max-w-6xl mx-auto">
       {/* Section Header */}
       <div className="text-center max-w-2xl mx-auto mb-12">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-900 border border-rose-300 text-xs font-semibold uppercase tracking-wider mb-3">
-          <Mail className="w-3.5 h-3.5 text-rose-600" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-900 dark:text-rose-300 border border-rose-300 dark:border-rose-500/40 text-xs font-semibold uppercase tracking-wider mb-3">
+          <Mail className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
           <span>Chapter 2: Secret Letters</span>
         </div>
-        <h2 className="font-['Playfair_Display',serif] text-3xl sm:text-5xl font-extrabold text-stone-900 tracking-tight">
+        <h2 className="font-['Playfair_Display',serif] text-3xl sm:text-5xl font-extrabold text-stone-900 dark:text-white tracking-tight">
           {BIRTHDAY_DATA.messagesSection.heading}
         </h2>
-        <p className="mt-3 text-stone-600 text-sm sm:text-base leading-relaxed">
+        <p className="mt-3 text-stone-600 dark:text-stone-200 text-sm sm:text-base leading-relaxed font-normal">
           {BIRTHDAY_DATA.messagesSection.subheading}
         </p>
 
@@ -185,13 +185,13 @@ export const BirthdayMessageGallery: React.FC = () => {
           </motion.button>
 
           {/* Counter showing how many messages Sam has opened */}
-          <div className="inline-flex items-center gap-3 bg-white/90 backdrop-blur-md px-5 py-2 rounded-full border border-stone-200 shadow-xs">
+          <div className="inline-flex items-center gap-3 bg-white/90 dark:bg-stone-900/90 backdrop-blur-md px-5 py-2 rounded-full border border-stone-200 dark:border-stone-800 shadow-xs">
             <HeartHandshake className="w-4 h-4 text-rose-500" />
-            <span className="text-xs sm:text-sm font-semibold text-stone-700">
+            <span className="text-xs sm:text-sm font-semibold text-stone-700 dark:text-stone-300">
               Opened {openedIds.size} of {friends.length} secret letters
             </span>
             {/* Progress bar */}
-            <div className="w-20 h-2 bg-stone-100 rounded-full overflow-hidden border border-stone-200">
+            <div className="w-20 h-2 bg-stone-100 dark:bg-stone-800 rounded-full overflow-hidden border border-stone-200 dark:border-stone-700">
               <div
                 className="h-full bg-gradient-to-r from-rose-500 to-amber-500 transition-all duration-500 rounded-full"
                 style={{ width: `${friends.length > 0 ? (openedIds.size / friends.length) * 100 : 0}%` }}
@@ -203,12 +203,12 @@ export const BirthdayMessageGallery: React.FC = () => {
 
       {/* Empty State when all letters are deleted */}
       {friends.length === 0 ? (
-        <div className="text-center py-16 px-4 bg-white/70 backdrop-blur-sm rounded-3xl border border-dashed border-rose-200 max-w-xl mx-auto shadow-sm">
+        <div className="text-center py-16 px-4 bg-white/70 dark:bg-[#181818]/90 backdrop-blur-sm rounded-3xl border border-dashed border-rose-200 dark:border-rose-500/30 max-w-xl mx-auto shadow-sm">
           <Mail className="w-12 h-12 text-rose-300 mx-auto mb-3" />
-          <h3 className="font-['Playfair_Display',serif] text-xl font-bold text-stone-800">
+          <h3 className="font-['Playfair_Display',serif] text-xl font-bold text-stone-800 dark:text-white">
             No Secret Letters Yet!
           </h3>
-          <p className="text-xs sm:text-sm text-stone-500 mt-1 mb-5">
+          <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-300 mt-1 mb-5">
             Be the first friend to leave a sealed birthday letter for Sam.
           </p>
           <div className="flex items-center justify-center gap-3">
@@ -259,30 +259,30 @@ export const BirthdayMessageGallery: React.FC = () => {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 30 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-lg w-full bg-white text-stone-900 rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-rose-200/90 overflow-hidden"
+              className="relative max-w-lg w-full bg-white dark:bg-[#181818] text-stone-900 dark:text-white rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-rose-200/90 dark:border-rose-500/30 overflow-hidden"
             >
               {/* Close Button */}
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center justify-center transition-all cursor-pointer"
+                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 flex items-center justify-center transition-all cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
 
               <div className="flex items-center gap-2 mb-2">
                 <span className="text-2xl">✉️</span>
-                <h3 className="font-['Playfair_Display',serif] text-2xl font-black text-rose-950">
+                <h3 className="font-['Playfair_Display',serif] text-2xl font-black text-rose-950 dark:text-rose-300">
                   Write a Secret Letter to Sam
                 </h3>
               </div>
-              <p className="text-xs text-stone-500 mb-6">
+              <p className="text-xs text-stone-500 dark:text-stone-400 mb-6">
                 Your letter will be sealed with a wax stamp and placed in Chapter 2 for Sam to open!
               </p>
 
               <form onSubmit={handleAddLetterSubmit} className="space-y-4">
                 {/* Sender Name */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300 mb-1">
                     Your Name *
                   </label>
                   <input
@@ -291,13 +291,13 @@ export const BirthdayMessageGallery: React.FC = () => {
                     placeholder="e.g. Rahul, Priya, Ananya..."
                     value={senderName}
                     onChange={(e) => setSenderName(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-stone-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-200 text-sm outline-none transition-all font-medium"
+                    className="w-full px-4 py-2.5 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#121212] text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:border-rose-500 focus:ring-2 focus:ring-rose-200 dark:focus:ring-rose-900/40 text-sm outline-none transition-all font-medium"
                   />
                 </div>
 
                 {/* Envelope Color Theme Picker */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300 mb-1.5">
                     Choose Envelope Style & Wax Seal
                   </label>
                   <div className="grid grid-cols-5 gap-2">
@@ -323,7 +323,7 @@ export const BirthdayMessageGallery: React.FC = () => {
 
                 {/* Letter Content Textarea */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300 mb-1">
                     Your Birthday Message *
                   </label>
                   <textarea
@@ -332,7 +332,7 @@ export const BirthdayMessageGallery: React.FC = () => {
                     placeholder="Dear Samyuktha, Wishing you the happiest birthday ever!..."
                     value={messageText}
                     onChange={(e) => setMessageText(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-rose-500 focus:ring-2 focus:ring-rose-200 text-sm outline-none transition-all leading-relaxed font-['Caveat',cursive] text-xl"
+                    className="w-full px-4 py-3 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-[#121212] text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 focus:border-rose-500 focus:ring-2 focus:ring-rose-200 dark:focus:ring-rose-900/40 text-sm outline-none transition-all leading-relaxed font-['Caveat',cursive] text-xl"
                   />
                 </div>
 
@@ -341,7 +341,7 @@ export const BirthdayMessageGallery: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setIsAddModalOpen(false)}
-                    className="px-4 py-2.5 rounded-full text-xs font-bold text-stone-600 hover:bg-stone-100 transition-all cursor-pointer"
+                    className="px-4 py-2.5 rounded-full text-xs font-bold text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition-all cursor-pointer"
                   >
                     Cancel
                   </button>

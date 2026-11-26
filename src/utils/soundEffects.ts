@@ -100,6 +100,47 @@ class SoundEngine {
   }
 
   /**
+   * Realistic textured paper tearing sound with organic fiber rip crunch
+   */
+  public playRealisticTearSound(speed: number = 1) {
+    if (this.isMuted) return;
+    const ctx = this.initContext();
+    if (!ctx) return;
+
+    try {
+      const now = ctx.currentTime;
+      const duration = Math.min(0.28, 0.08 + speed * 0.06);
+      const bufferSize = Math.floor(ctx.sampleRate * duration);
+      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+
+      // Granular bursty noise mimicking paper fiber snaps
+      for (let i = 0; i < bufferSize; i++) {
+        const envelope = Math.sin((i / bufferSize) * Math.PI);
+        const fiberPop = Math.random() < 0.12 ? (Math.random() * 2 - 1) * 2.5 : 0;
+        output[i] = ((Math.random() * 2 - 1) * 0.7 + fiberPop) * envelope * 0.35;
+      }
+
+      const whiteNoise = ctx.createBufferSource();
+      whiteNoise.buffer = noiseBuffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(800 + Math.random() * 600, now);
+      filter.Q.setValueAtTime(2.2, now);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.3, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      whiteNoise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      whiteNoise.start(now);
+    } catch {}
+  }
+
+  /**
    * Cinematic gift box burst & fanfare sound
    */
   public playBoxOpenSound() {

@@ -118,7 +118,7 @@ export const BirthdayHero: React.FC = () => {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
-        className="relative z-10 inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/80 backdrop-blur-md border border-amber-300 text-stone-900 text-xs sm:text-sm font-bold mb-6 shadow-sm"
+        className="relative z-10 inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/80 dark:bg-stone-900/80 backdrop-blur-md border border-amber-300 dark:border-amber-500/40 text-stone-900 dark:text-amber-200 text-xs sm:text-sm font-bold mb-6 shadow-sm"
       >
         <Sparkles className="w-4 h-4 text-amber-500 animate-spin" style={{ animationDuration: '6s' }} />
         <span>Dedicated to Samyuktha (Sam) • The Birthday Queen</span>
@@ -130,7 +130,7 @@ export const BirthdayHero: React.FC = () => {
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.9, delay: 0.15 }}
-        className="relative z-10 font-['Playfair_Display',serif] text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-stone-950 via-rose-900 via-emerald-950 to-amber-900 tracking-tight leading-[1.1] max-w-5xl"
+        className="relative z-10 font-['Playfair_Display',serif] text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-rose-700 via-amber-600 to-rose-600 dark:from-white dark:via-rose-100 dark:to-amber-200 drop-shadow-sm tracking-tight leading-[1.1] max-w-5xl"
       >
         {BIRTHDAY_DATA.recipient.title}
       </motion.h1>
@@ -140,7 +140,7 @@ export const BirthdayHero: React.FC = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, delay: 0.3 }}
-        className="relative z-10 mt-5 text-base sm:text-xl md:text-2xl text-stone-700 max-w-3xl leading-relaxed font-light"
+        className="relative z-10 mt-5 text-base sm:text-xl md:text-2xl text-stone-800 dark:text-stone-100 max-w-3xl leading-relaxed font-medium"
       >
         {BIRTHDAY_DATA.recipient.heroSubtitle}
       </motion.p>
@@ -233,7 +233,7 @@ export const BirthdayHero: React.FC = () => {
         </div>
 
         {/* Live Love Counter */}
-        <div className="mt-4 flex items-center gap-2 bg-white/90 backdrop-blur-sm px-4 py-1.5 rounded-full border border-amber-200 shadow-sm text-xs sm:text-sm font-semibold text-stone-800">
+        <div className="mt-4 flex items-center gap-2 bg-white/90 dark:bg-stone-900/90 backdrop-blur-sm px-4 py-1.5 rounded-full border border-amber-200 dark:border-amber-500/30 shadow-sm text-xs sm:text-sm font-semibold text-stone-800 dark:text-stone-200">
           <Heart className="w-4 h-4 text-rose-500 fill-rose-500 animate-pulse" />
           <span>{heartsCount} Birthday Hearts Sent to Sam!</span>
         </div>
@@ -313,8 +313,8 @@ export const BirthdayHero: React.FC = () => {
             <span
               className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold shadow-xs transition-all ${
                 wishMade
-                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                  : 'bg-amber-100/95 text-amber-950 border border-amber-300 group-hover:bg-amber-200 animate-pulse'
+                  ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/40'
+                  : 'bg-amber-100/95 dark:bg-stone-900/90 text-amber-950 dark:text-amber-200 border border-amber-300 dark:border-amber-500/40 group-hover:bg-amber-200 dark:group-hover:bg-stone-800 animate-pulse'
               }`}
             >
               {wishMade ? (
@@ -336,15 +336,21 @@ export const BirthdayHero: React.FC = () => {
       >
         <a
           href="#memories"
-          className="px-5 py-2.5 rounded-full bg-white/90 hover:bg-white text-stone-800 border border-stone-200 shadow-sm hover:shadow-md text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 hover:-translate-y-0.5 cursor-pointer"
+          className="px-5 py-2.5 rounded-full bg-white/90 dark:bg-stone-900/90 hover:bg-white dark:hover:bg-stone-800 text-stone-800 dark:text-stone-200 border border-stone-200 dark:border-stone-800 shadow-sm hover:shadow-md text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 hover:-translate-y-0.5 cursor-pointer"
         >
           <span>📸</span> Three Special Memories
         </a>
         <a
           href="#messages"
-          className="px-5 py-2.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 shadow-sm hover:shadow-md text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 hover:-translate-y-0.5 cursor-pointer"
+          className="px-5 py-2.5 rounded-full bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/80 text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-900/60 shadow-sm hover:shadow-md text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 hover:-translate-y-0.5 cursor-pointer"
         >
           <span>💌</span> Friends' Secret Letters
+        </a>
+        <a
+          href="#mosaic"
+          className="px-5 py-2.5 rounded-full bg-stone-900 dark:bg-stone-800 hover:bg-stone-800 dark:hover:bg-stone-700 text-amber-300 border border-amber-500/30 shadow-sm hover:shadow-md text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 hover:-translate-y-0.5 cursor-pointer"
+        >
+          <span>✨</span> 10×10 Mosaic (100 Photos)
         </a>
         <a
           href="#pacman"
@@ -361,8 +367,8 @@ export const BirthdayHero: React.FC = () => {
       </motion.div>
 
       {/* Scroll Down Prompt */}
-      <div className="relative z-10 mt-14 animate-bounce text-stone-400">
-        <a href="#memories" className="inline-flex flex-col items-center text-xs tracking-wider uppercase text-stone-500 hover:text-stone-800 cursor-pointer">
+      <div className="relative z-10 mt-14 animate-bounce text-stone-400 dark:text-stone-500">
+        <a href="#memories" className="inline-flex flex-col items-center text-xs tracking-wider uppercase text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200 cursor-pointer">
           <span>Scroll down for the memories</span>
           <ChevronDown className="w-4 h-4 mt-1" />
         </a>
