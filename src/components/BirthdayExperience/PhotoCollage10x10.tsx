@@ -25,7 +25,6 @@ export const PhotoCollage10x10: React.FC = () => {
   const [isHovering, setIsHovering] = useState<boolean>(false);
 
   // Interactive modes
-  const [filterMode, setFilterMode] = useState<'all' | 'sam'>('all');
   const [isWaveActive, setIsWaveActive] = useState<boolean>(false);
   const [waveOrigin, setWaveOrigin] = useState<{ col: number; row: number }>({ col: 5.5, row: 5.5 });
   const [waveRadius, setWaveRadius] = useState<number>(-1);
@@ -170,23 +169,14 @@ export const PhotoCollage10x10: React.FC = () => {
       )}
 
       {/* Section Header */}
-      <div className="relative z-10 max-w-4xl mx-auto text-center mb-12 sm:mb-16">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-rose-950/80 to-purple-950/80 border border-rose-500/30 text-rose-300 text-xs font-bold uppercase tracking-wider mb-4 shadow-lg shadow-rose-950/40">
+      <div className="relative z-10 max-w-4xl mx-auto text-center mb-10 sm:mb-12">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-rose-950/80 to-purple-950/80 border border-rose-500/30 text-rose-300 text-xs font-bold uppercase tracking-wider mb-6 shadow-lg shadow-rose-950/40">
           <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-spin" style={{ animationDuration: '10s' }} />
           <span>Chapter 3: The 100 Moments Mosaic</span>
         </div>
 
-        <h2 className="font-['Playfair_Display',serif] text-3xl sm:text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-stone-100 to-stone-400 tracking-tight leading-tight">
-          10 × 10 Living Photo Collage
-        </h2>
-
-        <p className="mt-4 text-stone-400 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-          Exactly 100 moments celebrating Samyuktha. Move your mouse or touch the grid to feel the organic lens
-          magnification and dynamic 3D depth!
-        </p>
-
         {/* Interactive Controls Bar */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-3">
           {/* Wave Ripple Button */}
           <button
             onClick={triggerWaveEffect}
@@ -196,19 +186,6 @@ export const PhotoCollage10x10: React.FC = () => {
           >
             <Waves className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
             <span>{isWaveActive ? 'Wave Flowing...' : 'Ripple Wave 🌊'}</span>
-          </button>
-
-          {/* Filter Sam's Portraits */}
-          <button
-            onClick={() => setFilterMode(filterMode === 'all' ? 'sam' : 'all')}
-            className={`px-4 py-2 rounded-full border text-xs font-semibold flex items-center gap-2 transition-all active:scale-95 cursor-pointer ${
-              filterMode === 'sam'
-                ? 'bg-gradient-to-r from-amber-500 to-rose-500 text-white border-amber-300 shadow-lg shadow-amber-500/20'
-                : 'bg-stone-900/90 hover:bg-stone-800 text-stone-300 border-white/10'
-            }`}
-          >
-            <Crown className="w-3.5 h-3.5 text-amber-400" />
-            <span>{filterMode === 'sam' ? "Showing Sam's Moments 👑" : 'Highlight Sam ✨'}</span>
           </button>
 
           {/* Zoom In/Out for Touch Devices / Precision */}
@@ -258,7 +235,6 @@ export const PhotoCollage10x10: React.FC = () => {
         >
           {COLLAGE_PHOTOS.map((photo) => {
             const isSamPhoto = photo.tag === 'sam';
-            const isDimmed = filterMode === 'sam' && !isSamPhoto;
 
             // Compute proximity metrics to cursor
             let proximityFactor = 0;
@@ -323,7 +299,7 @@ export const PhotoCollage10x10: React.FC = () => {
                       : isSamPhoto
                       ? 'border-amber-400/60 shadow-[0_0_12px_rgba(251,191,36,0.25)]'
                       : 'border-white/10 hover:border-white/30'
-                  } ${isDimmed ? 'opacity-25 grayscale' : 'opacity-100'}`}
+                  } opacity-100`}
                   style={{
                     filter: `brightness(${brightness}) contrast(${1 + combinedFactor * 0.1})`,
                   }}

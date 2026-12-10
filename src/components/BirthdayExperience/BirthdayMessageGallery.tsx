@@ -112,7 +112,7 @@ export const BirthdayMessageGallery: React.FC = () => {
   };
 
   const handleDeleteLetter = (id: string) => {
-    if (window.confirm('Remove this secret letter from the gallery?')) {
+    if (window.confirm('Remove this message from the gallery?')) {
       setFriends((prev) => prev.filter((f) => f.id !== id));
       setOpenedIds((prev) => {
         const next = new Set(prev);
@@ -163,7 +163,7 @@ export const BirthdayMessageGallery: React.FC = () => {
       <div className="text-center max-w-2xl mx-auto mb-12">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-900 dark:text-rose-300 border border-rose-300 dark:border-rose-500/40 text-xs font-semibold uppercase tracking-wider mb-3">
           <Mail className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-          <span>Chapter 2: Secret Letters</span>
+          <span>Chapter 2: Messages</span>
         </div>
         <h2 className="font-['Playfair_Display',serif] text-3xl sm:text-5xl font-extrabold text-stone-900 dark:text-white tracking-tight">
           {BIRTHDAY_DATA.messagesSection.heading}
@@ -172,7 +172,7 @@ export const BirthdayMessageGallery: React.FC = () => {
           {BIRTHDAY_DATA.messagesSection.subheading}
         </p>
 
-        {/* Action Controls: Add Letter & Counter */}
+        {/* Action Controls: Add Message & Counter */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <motion.button
             whileHover={{ scale: 1.05 }}
@@ -181,14 +181,14 @@ export const BirthdayMessageGallery: React.FC = () => {
             className="px-6 py-2.5 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg flex items-center gap-2 cursor-pointer"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
-            <span>Write a Secret Letter to Sam ✉️✨</span>
+            <span>Write a Message to Sam ✉️✨</span>
           </motion.button>
 
           {/* Counter showing how many messages Sam has opened */}
           <div className="inline-flex items-center gap-3 bg-white/90 dark:bg-stone-900/90 backdrop-blur-md px-5 py-2 rounded-full border border-stone-200 dark:border-stone-800 shadow-xs">
             <HeartHandshake className="w-4 h-4 text-rose-500" />
             <span className="text-xs sm:text-sm font-semibold text-stone-700 dark:text-stone-300">
-              Opened {openedIds.size} of {friends.length} secret letters
+              Opened {openedIds.size} of {friends.length} messages
             </span>
             {/* Progress bar */}
             <div className="w-20 h-2 bg-stone-100 dark:bg-stone-800 rounded-full overflow-hidden border border-stone-200 dark:border-stone-700">
@@ -201,22 +201,22 @@ export const BirthdayMessageGallery: React.FC = () => {
         </div>
       </div>
 
-      {/* Empty State when all letters are deleted */}
+      {/* Empty State when all messages are deleted */}
       {friends.length === 0 ? (
         <div className="text-center py-16 px-4 bg-white/70 dark:bg-[#181818]/90 backdrop-blur-sm rounded-3xl border border-dashed border-rose-200 dark:border-rose-500/30 max-w-xl mx-auto shadow-sm">
           <Mail className="w-12 h-12 text-rose-300 mx-auto mb-3" />
           <h3 className="font-['Playfair_Display',serif] text-xl font-bold text-stone-800 dark:text-white">
-            No Secret Letters Yet!
+            No Messages Yet!
           </h3>
           <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-300 mt-1 mb-5">
-            Be the first friend to leave a sealed birthday letter for Sam.
+            Be the first friend to leave a sealed birthday message for Sam.
           </p>
           <div className="flex items-center justify-center gap-3">
             <button
               onClick={() => setIsAddModalOpen(true)}
               className="px-5 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow cursor-pointer flex items-center gap-1.5"
             >
-              <Plus className="w-3.5 h-3.5" /> Write First Letter
+              <Plus className="w-3.5 h-3.5" /> Write First Message
             </button>
             <button
               onClick={handleRestoreDefaults}
@@ -272,11 +272,11 @@ export const BirthdayMessageGallery: React.FC = () => {
               <div className="flex items-center gap-2 mb-2">
                 <span className="text-2xl">✉️</span>
                 <h3 className="font-['Playfair_Display',serif] text-2xl font-black text-rose-950 dark:text-rose-300">
-                  Write a Secret Letter to Sam
+                  Write a Message to Sam
                 </h3>
               </div>
               <p className="text-xs text-stone-500 dark:text-stone-400 mb-6">
-                Your letter will be sealed with a wax stamp and placed in Chapter 2 for Sam to open!
+                Your message will be sealed with a wax stamp and placed in Chapter 2 for Sam to open!
               </p>
 
               <form onSubmit={handleAddLetterSubmit} className="space-y-4">
@@ -350,7 +350,7 @@ export const BirthdayMessageGallery: React.FC = () => {
                     className="px-6 py-2.5 rounded-full bg-gradient-to-r from-rose-600 to-amber-500 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 cursor-pointer hover:scale-105"
                   >
                     <Send className="w-3.5 h-3.5" />
-                    <span>Seal & Deliver Letter ✨</span>
+                    <span>Seal & Deliver Message ✨</span>
                   </button>
                 </div>
               </form>
@@ -450,7 +450,7 @@ export const BirthdayMessageGallery: React.FC = () => {
                   className="px-6 py-2.5 rounded-full bg-stone-900 text-white font-semibold text-xs sm:text-sm hover:bg-stone-800 transition-all shadow cursor-pointer inline-flex items-center gap-2"
                 >
                   <Sparkles className="w-4 h-4 text-amber-400" />
-                  <span>Fold & Store Letter</span>
+                  <span>Fold & Store Message</span>
                 </button>
               </div>
             </motion.div>

@@ -118,10 +118,6 @@ export const BirthdayExperience: React.FC<BirthdayExperienceProps> = ({ onRewrap
             May this year be your happiest chapter yet, Samyuktha!
           </h3>
 
-          <p className="text-stone-600 dark:text-stone-300 text-sm sm:text-base leading-relaxed max-w-lg mx-auto font-light">
-            Crafted with warmth, laughter, and so much love. Thank you for making every day more fun just by being you.
-          </p>
-
           <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
             <motion.button
               whileHover={{ scale: 1.05 }}

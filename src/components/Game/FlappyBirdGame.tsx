@@ -467,7 +467,7 @@ export const FlappyBirdGame: React.FC = () => {
           <span>Mini-Game: Flying Sam</span>
         </div>
         <h2 className="font-['Playfair_Display',serif] text-3xl sm:text-5xl font-extrabold text-stone-900 dark:text-white tracking-tight">
-          {BIRTHDAY_DATA.gameSection.heading}
+          Flying Sam 🐦✨
         </h2>
         <p className="mt-3 text-stone-600 dark:text-stone-200 text-sm sm:text-base leading-relaxed font-normal">
           {BIRTHDAY_DATA.gameSection.subheading}

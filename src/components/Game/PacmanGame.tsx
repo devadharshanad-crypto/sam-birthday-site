@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Play, RotateCcw, Trophy, Heart, Sparkles, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Zap, Shuffle } from 'lucide-react';
 import { soundEffects } from '../../utils/soundEffects';
 import { fireGrandBirthdayConfetti, firePaperTearParticles, fireHeartBurst } from '../../utils/confetti';
+import { BIRTHDAY_DATA } from '../../config/birthdayData';
 
 // ============================================================================
 // PAC-MAN MAZE DATA & PROCEDURAL LAYOUTS (19 cols x 21 rows)
@@ -938,6 +939,13 @@ export const PacmanGame: React.FC = () => {
 
   return (
     <section id="pacman" className="relative py-20 px-4 max-w-4xl mx-auto">
+      {/* Playtime Intro Heading before Arcade Games */}
+      <div className="text-center max-w-2xl mx-auto mb-10">
+        <h2 className="font-['Playfair_Display',serif] text-3xl sm:text-5xl font-extrabold text-stone-900 dark:text-white tracking-tight">
+          {BIRTHDAY_DATA.gameSection.heading}
+        </h2>
+      </div>
+
       {/* Section Header */}
       <div className="text-center max-w-2xl mx-auto mb-6">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-900 dark:text-rose-300 border border-rose-300 dark:border-rose-500/40 text-xs font-bold uppercase tracking-wider mb-2">

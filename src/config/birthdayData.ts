@@ -147,8 +147,8 @@ export const BIRTHDAY_DATA: BirthdayData = {
   },
 
   messagesSection: {
-    heading: "Secret Letters to Sam 💌",
-    subheading: "Personal birthday letters from friends celebrating Sam. Tap any envelope to break the seal and read!",
+    heading: "Messages to Sam 💌",
+    subheading: "Personal birthday messages from friends celebrating Sam. Tap any envelope to break the seal and read!",
     friends: [
       {
         id: "msg-1",

@@ -76,7 +76,7 @@ export const EnvelopeCard: React.FC<EnvelopeCardProps> = ({
             </p>
           ) : (
             <p className="text-[11px] font-mono text-stone-400 mt-2 uppercase tracking-wider">
-              Secret Letter
+              Birthday Message
             </p>
           )}
         </div>

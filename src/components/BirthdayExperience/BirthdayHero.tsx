@@ -344,7 +344,7 @@ export const BirthdayHero: React.FC = () => {
           href="#messages"
           className="px-5 py-2.5 rounded-full bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/80 text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-900/60 shadow-sm hover:shadow-md text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 hover:-translate-y-0.5 cursor-pointer"
         >
-          <span>💌</span> Friends' Secret Letters
+          <span>💌</span> Friends' Messages
         </a>
         <a
           href="#mosaic"
