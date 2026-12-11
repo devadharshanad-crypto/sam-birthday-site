@@ -446,10 +446,20 @@ export const FlappyBirdGame: React.FC = () => {
     };
   }, [triggerGameOver]);
 
-  // Spacebar control
+  // Spacebar control (ignored while typing or before clicking PLAY NOW)
   useEffect(() => {
+    const isTypingTarget = (el: EventTarget | null): boolean => {
+      const node = el as HTMLElement | null;
+      if (!node) return false;
+      const tag = node.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || node.isContentEditable;
+    };
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.code === 'Space') {
+      if (isTypingTarget(e.target) || isTypingTarget(document.activeElement)) {
+        return;
+      }
+      if (e.code === 'Space' && gameStateRef.current === 'playing') {
         e.preventDefault();
         jump();
       }

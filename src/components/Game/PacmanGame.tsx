@@ -309,19 +309,32 @@ export const PacmanGame: React.FC = () => {
     fireGrandBirthdayConfetti();
   }, [round, initProceduralMaze]);
 
-  // Set directional input
+  // Set directional input (only moves when game is actively playing)
   const setDirection = useCallback((dx: number, dy: number) => {
-    if (gameStateRef.current === 'idle') {
-      startNewGame();
+    if (gameStateRef.current !== 'playing') {
       return;
     }
     playerRef.current.nextDirX = dx;
     playerRef.current.nextDirY = dy;
-  }, [startNewGame]);
+  }, []);
 
-  // Keyboard controls
+  // Keyboard controls (ignored while typing or when game hasn't started)
   useEffect(() => {
+    const isTypingTarget = (el: EventTarget | null): boolean => {
+      const node = el as HTMLElement | null;
+      if (!node) return false;
+      const tag = node.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || node.isContentEditable;
+    };
+
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target) || isTypingTarget(document.activeElement)) {
+        return;
+      }
+      if (gameStateRef.current !== 'playing') {
+        return;
+      }
+
       if (['ArrowUp', 'KeyW'].includes(e.code)) {
         e.preventDefault();
         setDirection(0, -1);
