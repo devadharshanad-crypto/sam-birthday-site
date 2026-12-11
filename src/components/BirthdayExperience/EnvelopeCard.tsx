@@ -34,7 +34,7 @@ export const EnvelopeCard: React.FC<EnvelopeCardProps> = ({
     >
       {/* 3D Physical Envelope Presentation */}
       <div
-        className={`relative w-full aspect-16/11 rounded-2xl bg-gradient-to-br ${friend.envelopeColor.bg} border-2 ${friend.envelopeColor.border} shadow-[0_12px_30px_-5px_rgba(0,0,0,0.1)] group-hover:shadow-[0_20px_40px_-8px_rgba(0,0,0,0.2)] transition-all p-5 flex flex-col justify-between overflow-hidden`}
+        className={`relative w-full min-h-[235px] rounded-2xl bg-gradient-to-br ${friend.envelopeColor.bg} border-2 ${friend.envelopeColor.border} shadow-[0_12px_30px_-5px_rgba(0,0,0,0.1)] group-hover:shadow-[0_20px_40px_-8px_rgba(0,0,0,0.2)] transition-all p-4 sm:p-5 flex flex-col justify-between overflow-hidden`}
       >
         {/* Subtle envelope paper texture & angled flap shadows */}
         <div className="absolute top-0 left-0 right-0 h-1/2 bg-white/20 clip-envelope-flap pointer-events-none" />

@@ -34,15 +34,15 @@ export const PhotoCollage10x10: React.FC = () => {
   const [selectedPhoto, setSelectedPhoto] = useState<CollagePhoto | null>(null);
   const [likes, setLikes] = useState<Record<number, number>>(() => {
     try {
-      const saved = localStorage.getItem('sam_collage_likes');
+      const saved = localStorage.getItem('sam_collage_likes_v2');
       if (saved) return JSON.parse(saved);
     } catch {}
-    return { 1: 34, 10: 28, 23: 45, 45: 52, 55: 60, 100: 99 };
+    return {};
   });
 
   useEffect(() => {
     try {
-      localStorage.setItem('sam_collage_likes', JSON.stringify(likes));
+      localStorage.setItem('sam_collage_likes_v2', JSON.stringify(likes));
     } catch {}
   }, [likes]);
 

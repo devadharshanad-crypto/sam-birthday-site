@@ -101,8 +101,8 @@ export const BirthdayMessageGallery: React.FC = () => {
   // Friends messages merged from Supabase + default static entries in birthdayData.ts
   const [friends, setFriends] = useState<FriendMessage[]>(BIRTHDAY_DATA.messagesSection.friends);
   const [likes, setLikes] = useState<Record<string, number>>({
-    'msg-1': 12,
-    'msg-2': 14,
+    'msg-1': 0,
+    'msg-2': 0,
   });
   const [isLoadingCloud, setIsLoadingCloud] = useState<boolean>(Boolean(supabase));
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);

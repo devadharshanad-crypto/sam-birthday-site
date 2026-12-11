@@ -8,7 +8,7 @@ import { firePaperTearParticles, fireHeartBurst } from '../../utils/confetti';
 export const BirthdayHero: React.FC = () => {
   const [candlesBlown, setCandlesBlown] = useState<boolean>(false);
   const [wishMade, setWishMade] = useState<boolean>(false);
-  const [heartsCount, setHeartsCount] = useState<number>(142);
+  const [heartsCount, setHeartsCount] = useState<number>(0);
   const [activePraise, setActivePraise] = useState<string | null>(null);
 
   const praises = [

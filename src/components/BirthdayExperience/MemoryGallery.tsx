@@ -124,9 +124,9 @@ export const MemoryGallery: React.FC = () => {
 
   // Likes counter per photo (cloud rows backed by Supabase)
   const [likes, setLikes] = useState<Record<string, number>>({
-    'img-1': 18,
-    'img-2': 24,
-    'img-3': 16,
+    'img-1': 0,
+    'img-2': 0,
+    'img-3': 0,
   });
 
   // Load shared memories from Supabase and merge with static defaults
