@@ -117,21 +117,39 @@ const mapSupabaseMemoryToPhoto = (row: SupabaseMemoryRow): BirthdayPhoto => ({
   note: row.story || 'One of the best memories with Samyuktha! ❤️',
 });
 
+const HIDDEN_DEFAULTS_KEY = 'sam_hidden_default_memories';
+
+const getHiddenDefaultIds = (): string[] => {
+  try {
+    const raw = localStorage.getItem(HIDDEN_DEFAULTS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {}
+  return [];
+};
+
 export const MemoryGallery: React.FC = () => {
-  const [photos, setPhotos] = useState<BirthdayPhoto[]>(BIRTHDAY_DATA.gallery.photos);
+  const [photos, setPhotos] = useState<BirthdayPhoto[]>(() => {
+    const hidden = new Set(getHiddenDefaultIds());
+    return BIRTHDAY_DATA.gallery.photos.filter((p) => !hidden.has(p.id));
+  });
   const [isLoadingCloud, setIsLoadingCloud] = useState<boolean>(Boolean(supabase));
   const cloudMemoryIdsRef = useRef<Set<string>>(new Set());
 
   // Likes counter per photo (cloud rows backed by Supabase)
   const [likes, setLikes] = useState<Record<string, number>>({
     'img-1': 0,
-    'img-2': 0,
-    'img-3': 0,
   });
 
-  // Load shared memories from Supabase and merge with static defaults
-  const fetchMemoriesFromSupabase = async () => {
+  // Load shared memories from Supabase and merge with visible static defaults
+  const fetchMemoriesFromSupabase = async (includeHiddenDefaults = false) => {
+    const hidden = includeHiddenDefaults ? new Set<string>() : new Set(getHiddenDefaultIds());
+    const visibleDefaults = BIRTHDAY_DATA.gallery.photos.filter((p) => !hidden.has(p.id));
+
     if (!supabase) {
+      setPhotos(visibleDefaults);
       setIsLoadingCloud(false);
       return;
     }
@@ -152,7 +170,7 @@ export const MemoryGallery: React.FC = () => {
       cloudMemoryIdsRef.current = new Set(rows.map((r) => r.id));
 
       const cloudPhotos = rows.map(mapSupabaseMemoryToPhoto);
-      setPhotos([...cloudPhotos, ...BIRTHDAY_DATA.gallery.photos]);
+      setPhotos([...cloudPhotos, ...visibleDefaults]);
 
       setLikes((prev) => {
         const merged = { ...prev };
@@ -230,22 +248,62 @@ export const MemoryGallery: React.FC = () => {
     setSelectedPhotoIndex((selectedPhotoIndex - 1 + photos.length) % photos.length);
   };
 
-  // Delete / Trash a photo from the scrapbook
-  const handleDeletePhoto = (id: string, e?: React.MouseEvent) => {
+  // Delete / Trash a photo permanently (Supabase row + storage or hidden default)
+  const handleDeletePhoto = async (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    if (window.confirm('Remove this photo memory from the scrapbook?')) {
-      setPhotos((prev) => prev.filter((p) => p.id !== id));
-      if (selectedPhotoIndex !== null) {
-        setSelectedPhotoIndex(null);
-      }
-      soundEffects.playPointSound();
+    if (!window.confirm('Remove this photo memory from the scrapbook?')) {
+      return;
     }
+
+    const targetPhoto = photos.find((p) => p.id === id);
+    const isCloud = cloudMemoryIdsRef.current.has(id);
+
+    if (isCloud && supabase) {
+      const { data: deletedRows, error } = await supabase
+        .from('memories')
+        .delete()
+        .eq('id', id)
+        .select();
+
+      if (error || !deletedRows || deletedRows.length === 0) {
+        alert(
+          'Could not delete from Supabase database. Make sure you ran the DELETE policy SQL in Supabase SQL Editor (or delete the row in Supabase Table Editor).'
+        );
+        return;
+      }
+
+      cloudMemoryIdsRef.current.delete(id);
+
+      // Remove uploaded image file from storage bucket if hosted there
+      if (targetPhoto?.url.includes(`/storage/v1/object/public/${SCRAPBOOK_BUCKET}/`)) {
+        const fileName = targetPhoto.url.split(`/storage/v1/object/public/${SCRAPBOOK_BUCKET}/`)[1];
+        if (fileName) {
+          await supabase.storage.from(SCRAPBOOK_BUCKET).remove([decodeURIComponent(fileName)]);
+        }
+      }
+    } else {
+      // Persist deletion of static default cards across reloads
+      const hidden = new Set(getHiddenDefaultIds());
+      hidden.add(id);
+      try {
+        localStorage.setItem(HIDDEN_DEFAULTS_KEY, JSON.stringify([...hidden]));
+      } catch {}
+    }
+
+    setPhotos((prev) => prev.filter((p) => p.id !== id));
+    if (selectedPhotoIndex !== null) {
+      setSelectedPhotoIndex(null);
+    }
+    soundEffects.playPointSound();
   };
 
   // Restore default + cloud memories
   const handleRestoreDefaults = () => {
     if (window.confirm('Reload scrapbook memories from the cloud & defaults?')) {
-      fetchMemoriesFromSupabase();
+      try {
+        localStorage.removeItem(HIDDEN_DEFAULTS_KEY);
+      } catch {}
+      fetchMemoriesFromSupabase(true);
       soundEffects.playConfettiPop();
     }
   };

@@ -99,10 +99,7 @@ export const BirthdayMessageGallery: React.FC = () => {
 
   // Friends messages merged from Supabase + default static entries in birthdayData.ts
   const [friends, setFriends] = useState<FriendMessage[]>(BIRTHDAY_DATA.messagesSection.friends);
-  const [likes, setLikes] = useState<Record<string, number>>({
-    'msg-1': 0,
-    'msg-2': 0,
-  });
+  const [likes, setLikes] = useState<Record<string, number>>({});
   const [isLoadingCloud, setIsLoadingCloud] = useState<boolean>(Boolean(supabase));
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const cloudMessageIdsRef = useRef<Set<string>>(new Set());
@@ -187,15 +184,33 @@ export const BirthdayMessageGallery: React.FC = () => {
     }
   };
 
-  const handleDeleteLetter = (id: string) => {
-    if (window.confirm('Remove this message from view?')) {
-      setFriends((prev) => prev.filter((f) => f.id !== id));
-      soundEffects.playPointSound();
+  const handleDeleteLetter = async (id: string) => {
+    if (!window.confirm('Permanently remove this message?')) {
+      return;
     }
+
+    if (cloudMessageIdsRef.current.has(id) && supabase) {
+      const { data: deletedRows, error } = await supabase
+        .from('messages')
+        .delete()
+        .eq('id', id)
+        .select();
+
+      if (error || !deletedRows || deletedRows.length === 0) {
+        alert(
+          'Could not delete from Supabase database. Make sure you ran the DELETE policy SQL in Supabase SQL Editor (or delete the row in Supabase Table Editor).'
+        );
+        return;
+      }
+      cloudMessageIdsRef.current.delete(id);
+    }
+
+    setFriends((prev) => prev.filter((f) => f.id !== id));
+    soundEffects.playPointSound();
   };
 
   const handleRestoreDefaults = () => {
-    if (window.confirm('Reload messages from cloud & defaults?')) {
+    if (window.confirm('Reload messages from the cloud?')) {
       fetchMessagesFromSupabase();
       soundEffects.playConfettiPop();
     }

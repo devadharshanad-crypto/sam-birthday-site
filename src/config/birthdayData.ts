@@ -119,74 +119,13 @@ export const BIRTHDAY_DATA: BirthdayData = {
         tapeColor: "rgba(251, 191, 36, 0.8)", // Gold tape
         note: "Looking absolutely radiant! May your year ahead be as bright, joyful, and stunning as this smile.",
       },
-      {
-        id: "img-2",
-        placeholderName: "IMG 2",
-        // Replace with your real photo URL or local file path in /public
-        url: "https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1200&q=85",
-        caption: "Confetti, cakes, and all the sweet chaos 🎉",
-        date: "Midnight Surprise",
-        location: "The Rooftop Lounge",
-        rotation: 2.2,
-        tapeColor: "rgba(244, 114, 182, 0.7)", // Rose pink tape
-        note: "We tried so hard to keep it a secret. Seeing your shocked expression was worth every single minute of planning!",
-      },
-      {
-        id: "img-3",
-        placeholderName: "IMG 3",
-        // Replace with your real photo URL or local file path in /public
-        url: "https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=1200&q=85",
-        caption: "Late night road trips & midnight conversations 🌟",
-        date: "Under The Stars",
-        location: "Mountain View Lookout",
-        rotation: -2.0,
-        tapeColor: "rgba(167, 139, 250, 0.7)", // Lavender tape
-        note: "Here's to the long drives, bad singing at the top of our lungs, and the friend who makes every detour worthwhile.",
-      },
     ],
   },
 
   messagesSection: {
     heading: "Messages to Sam 💌",
     subheading: "Personal birthday messages from friends celebrating Sam. Tap any envelope to break the seal and read!",
-    friends: [
-      {
-        id: "msg-1",
-        senderName: "Deva",
-        relationship: "",
-        previewHint: "Birthday message inside ✨",
-        message:
-          "Happy Birthday, Sam! Hope this year brings you endless happiness, good health, great success, and unforgettable memories. Stay the wonderful and genuine person you are. Have a fantastic celebration!",
-        envelopeColor: {
-          bg: "from-rose-100 to-pink-200",
-          border: "border-rose-300",
-          accent: "text-rose-700",
-          flap: "bg-rose-200",
-          seal: "bg-rose-600",
-          sealIcon: "❤️",
-        },
-        signature: "— Deva",
-        date: "Today, 10:00 AM",
-      },
-      {
-        id: "msg-2",
-        senderName: "Harshini",
-        relationship: "",
-        previewHint: "Birthday message inside ✨",
-        message:
-          "Happiest Birthday, Sam! Wishing you another wonderful year filled with joy, laughter, and everything your heart desires. Hope you have the most special day and enjoy every moment!",
-        envelopeColor: {
-          bg: "from-purple-100 to-indigo-200",
-          border: "border-purple-300",
-          accent: "text-purple-800",
-          flap: "bg-purple-200",
-          seal: "bg-purple-600",
-          sealIcon: "👑",
-        },
-        signature: "— Harshini",
-        date: "Today, 11:15 AM",
-      },
-    ],
+    friends: [],
   },
 
   gameSection: {
