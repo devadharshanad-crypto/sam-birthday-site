@@ -96,7 +96,6 @@ const mapSupabaseMessageToFriend = (row: SupabaseMessageRow): FriendMessage => {
 
 export const BirthdayMessageGallery: React.FC = () => {
   const [activeMessage, setActiveMessage] = useState<FriendMessage | null>(null);
-  const [openedIds, setOpenedIds] = useState<Set<string>>(new Set());
 
   // Friends messages merged from Supabase + default static entries in birthdayData.ts
   const [friends, setFriends] = useState<FriendMessage[]>(BIRTHDAY_DATA.messagesSection.friends);
@@ -158,7 +157,6 @@ export const BirthdayMessageGallery: React.FC = () => {
 
   const handleOpenEnvelope = (friend: FriendMessage) => {
     setActiveMessage(friend);
-    setOpenedIds((prev) => new Set([...prev, friend.id]));
 
     // Sound and heart burst
     soundEffects.playEnvelopeOpenSound();
@@ -192,11 +190,6 @@ export const BirthdayMessageGallery: React.FC = () => {
   const handleDeleteLetter = (id: string) => {
     if (window.confirm('Remove this message from view?')) {
       setFriends((prev) => prev.filter((f) => f.id !== id));
-      setOpenedIds((prev) => {
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
-      });
       soundEffects.playPointSound();
     }
   };
@@ -283,23 +276,16 @@ export const BirthdayMessageGallery: React.FC = () => {
             <span>Write a Message to Sam ✉️✨</span>
           </motion.button>
 
-          {/* Counter showing how many messages Sam has opened */}
-          <div className="inline-flex items-center gap-3 bg-white/90 dark:bg-stone-900/90 backdrop-blur-md px-5 py-2 rounded-full border border-stone-200 dark:border-stone-800 shadow-xs">
+          {/* Total sealed messages counter */}
+          <div className="inline-flex items-center gap-2 bg-white/90 dark:bg-stone-900/90 backdrop-blur-md px-5 py-2 rounded-full border border-stone-200 dark:border-stone-800 shadow-xs">
             {isLoadingCloud ? (
               <Loader2 className="w-4 h-4 animate-spin text-rose-500" />
             ) : (
               <HeartHandshake className="w-4 h-4 text-rose-500" />
             )}
             <span className="text-xs sm:text-sm font-semibold text-stone-700 dark:text-stone-300">
-              Opened {openedIds.size} of {friends.length} messages
+              {friends.length} Sealed Messages
             </span>
-            {/* Progress bar */}
-            <div className="w-20 h-2 bg-stone-100 dark:bg-stone-800 rounded-full overflow-hidden border border-stone-200 dark:border-stone-700">
-              <div
-                className="h-full bg-gradient-to-r from-rose-500 to-amber-500 transition-all duration-500 rounded-full"
-                style={{ width: `${friends.length > 0 ? (openedIds.size / friends.length) * 100 : 0}%` }}
-              />
-            </div>
           </div>
         </div>
       </div>
@@ -336,7 +322,6 @@ export const BirthdayMessageGallery: React.FC = () => {
             <EnvelopeCard
               key={friend.id}
               friend={friend}
-              isOpened={openedIds.has(friend.id)}
               likesCount={likes[friend.id] || 0}
               onOpen={() => handleOpenEnvelope(friend)}
               onLike={handleLikeMessage}

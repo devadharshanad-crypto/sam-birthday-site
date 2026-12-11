@@ -1,11 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Mail, CheckCircle2, Trash2, Heart } from 'lucide-react';
+import { Mail, Trash2, Heart } from 'lucide-react';
 import type { FriendMessage } from '../../config/birthdayData';
 
 interface EnvelopeCardProps {
   friend: FriendMessage;
-  isOpened: boolean;
   likesCount?: number;
   onOpen: () => void;
   onLike?: (id: string, e: React.MouseEvent) => void;
@@ -15,7 +14,6 @@ interface EnvelopeCardProps {
 
 export const EnvelopeCard: React.FC<EnvelopeCardProps> = ({
   friend,
-  isOpened,
   likesCount = 0,
   onOpen,
   onLike,
@@ -64,15 +62,9 @@ export const EnvelopeCard: React.FC<EnvelopeCardProps> = ({
         {/* Envelope Header (Status & Recipient) */}
         <div className="relative z-10">
           <div className="flex items-center gap-1.5">
-            {isOpened ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-100/90 px-2 py-0.5 rounded-full border border-emerald-300">
-                <CheckCircle2 className="w-3 h-3" /> Read
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-800 bg-rose-100/90 px-2 py-0.5 rounded-full border border-rose-300 animate-pulse">
-                <Mail className="w-3 h-3" /> Sealed Secret
-              </span>
-            )}
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-800 bg-rose-100/90 px-2 py-0.5 rounded-full border border-rose-300 animate-pulse">
+              <Mail className="w-3 h-3" /> Sealed Secret
+            </span>
           </div>
           {friend.relationship ? (
             <p className="text-[11px] font-mono text-stone-500 mt-2 uppercase tracking-wider">
