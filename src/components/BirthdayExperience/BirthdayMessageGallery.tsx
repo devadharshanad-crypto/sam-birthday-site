@@ -6,7 +6,15 @@ import type { FriendMessage } from '../../config/birthdayData';
 import { EnvelopeCard } from './EnvelopeCard';
 import { soundEffects } from '../../utils/soundEffects';
 import { fireHeartBurst, fireGrandBirthdayConfetti } from '../../utils/confetti';
-import { supabase, type SupabaseMessageRow } from '../../lib/supabase';
+import {
+  supabase,
+  isUuid,
+  getLocalHiddenIds,
+  fetchDeletedDefaultIds,
+  markDefaultItemDeleted,
+  clearDeletedDefaultIds,
+  type SupabaseMessageRow,
+} from '../../lib/supabase';
 
 const ENVELOPE_THEMES = [
   {
@@ -94,11 +102,16 @@ const mapSupabaseMessageToFriend = (row: SupabaseMessageRow): FriendMessage => {
   };
 };
 
+const HIDDEN_DEFAULT_MESSAGES_KEY = 'sam_hidden_default_messages';
+
 export const BirthdayMessageGallery: React.FC = () => {
   const [activeMessage, setActiveMessage] = useState<FriendMessage | null>(null);
 
-  // Friends messages merged from Supabase + default static entries in birthdayData.ts
-  const [friends, setFriends] = useState<FriendMessage[]>(BIRTHDAY_DATA.messagesSection.friends);
+  // Friends messages merged from Supabase + visible static defaults
+  const [friends, setFriends] = useState<FriendMessage[]>(() => {
+    const hidden = new Set(getLocalHiddenIds(HIDDEN_DEFAULT_MESSAGES_KEY));
+    return BIRTHDAY_DATA.messagesSection.friends.filter((f) => !hidden.has(f.id));
+  });
   const [likes, setLikes] = useState<Record<string, number>>({});
   const [isLoadingCloud, setIsLoadingCloud] = useState<boolean>(Boolean(supabase));
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -110,29 +123,38 @@ export const BirthdayMessageGallery: React.FC = () => {
   const [messageText, setMessageText] = useState('');
   const [selectedThemeIndex, setSelectedThemeIndex] = useState(0);
 
-  const fetchMessagesFromSupabase = async () => {
+  const fetchMessagesFromSupabase = async (includeHiddenDefaults = false) => {
     if (!supabase) {
+      const hidden = includeHiddenDefaults
+        ? new Set<string>()
+        : new Set(getLocalHiddenIds(HIDDEN_DEFAULT_MESSAGES_KEY));
+      setFriends(BIRTHDAY_DATA.messagesSection.friends.filter((f) => !hidden.has(f.id)));
       setIsLoadingCloud(false);
       return;
     }
 
     try {
       setIsLoadingCloud(true);
-      const { data, error } = await supabase
-        .from('messages')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const [messagesRes, hiddenIds] = await Promise.all([
+        supabase.from('messages').select('*').order('created_at', { ascending: false }),
+        includeHiddenDefaults
+          ? Promise.resolve(new Set<string>())
+          : fetchDeletedDefaultIds('message', HIDDEN_DEFAULT_MESSAGES_KEY),
+      ]);
 
-      if (error) {
-        console.error('Error fetching Supabase messages:', error.message);
+      if (messagesRes.error) {
+        console.error('Error fetching Supabase messages:', messagesRes.error.message);
         return;
       }
 
-      const rows = (data || []) as SupabaseMessageRow[];
+      const rows = (messagesRes.data || []) as SupabaseMessageRow[];
       cloudMessageIdsRef.current = new Set(rows.map((r) => r.id));
 
+      const visibleDefaults = BIRTHDAY_DATA.messagesSection.friends.filter(
+        (f) => !hiddenIds.has(f.id)
+      );
       const cloudMessages = rows.map(mapSupabaseMessageToFriend);
-      setFriends([...cloudMessages, ...BIRTHDAY_DATA.messagesSection.friends]);
+      setFriends([...cloudMessages, ...visibleDefaults]);
 
       setLikes((prev) => {
         const merged = { ...prev };
@@ -189,29 +211,51 @@ export const BirthdayMessageGallery: React.FC = () => {
       return;
     }
 
-    if (cloudMessageIdsRef.current.has(id) && supabase) {
+    const isCloud = cloudMessageIdsRef.current.has(id) || isUuid(id);
+
+    if (isCloud) {
+      if (!supabase) {
+        alert('Supabase is not configured. Could not delete message.');
+        return;
+      }
+
       const { data: deletedRows, error } = await supabase
         .from('messages')
         .delete()
         .eq('id', id)
         .select();
 
-      if (error || !deletedRows || deletedRows.length === 0) {
+      if (error) {
+        console.error('Supabase delete message error:', error.message);
+        alert(`Failed to delete message from Supabase: ${error.message}`);
+        return;
+      }
+
+      if (!deletedRows || deletedRows.length === 0) {
+        console.error('Supabase delete message blocked or matched 0 rows.');
         alert(
-          'Could not delete from Supabase database. Make sure you ran the DELETE policy SQL in Supabase SQL Editor (or delete the row in Supabase Table Editor).'
+          'Could not delete message from Supabase. Ensure the public DELETE policy is enabled on the messages table.'
         );
         return;
       }
+
       cloudMessageIdsRef.current.delete(id);
+    } else {
+      // Static hardcoded default entry from birthdayData.ts -> persist in `deleted_items`
+      await markDefaultItemDeleted('message', id, HIDDEN_DEFAULT_MESSAGES_KEY);
     }
 
+    if (activeMessage?.id === id) {
+      setActiveMessage(null);
+    }
     setFriends((prev) => prev.filter((f) => f.id !== id));
     soundEffects.playPointSound();
   };
 
-  const handleRestoreDefaults = () => {
+  const handleRestoreDefaults = async () => {
     if (window.confirm('Reload messages from the cloud?')) {
-      fetchMessagesFromSupabase();
+      await clearDeletedDefaultIds('message', HIDDEN_DEFAULT_MESSAGES_KEY);
+      await fetchMessagesFromSupabase(true);
       soundEffects.playConfettiPop();
     }
   };

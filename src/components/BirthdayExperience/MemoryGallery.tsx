@@ -22,7 +22,16 @@ import { BIRTHDAY_DATA } from '../../config/birthdayData';
 import type { BirthdayPhoto } from '../../config/birthdayData';
 import { soundEffects } from '../../utils/soundEffects';
 import { firePaperTearParticles, fireGrandBirthdayConfetti } from '../../utils/confetti';
-import { supabase, SCRAPBOOK_BUCKET, type SupabaseMemoryRow } from '../../lib/supabase';
+import {
+  supabase,
+  SCRAPBOOK_BUCKET,
+  isUuid,
+  getLocalHiddenIds,
+  fetchDeletedDefaultIds,
+  markDefaultItemDeleted,
+  clearDeletedDefaultIds,
+  type SupabaseMemoryRow,
+} from '../../lib/supabase';
 
 // Available decorative tape colors for scrapbook styling
 const TAPE_OPTIONS = [
@@ -119,20 +128,9 @@ const mapSupabaseMemoryToPhoto = (row: SupabaseMemoryRow): BirthdayPhoto => ({
 
 const HIDDEN_DEFAULTS_KEY = 'sam_hidden_default_memories';
 
-const getHiddenDefaultIds = (): string[] => {
-  try {
-    const raw = localStorage.getItem(HIDDEN_DEFAULTS_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch {}
-  return [];
-};
-
 export const MemoryGallery: React.FC = () => {
   const [photos, setPhotos] = useState<BirthdayPhoto[]>(() => {
-    const hidden = new Set(getHiddenDefaultIds());
+    const hidden = new Set(getLocalHiddenIds(HIDDEN_DEFAULTS_KEY));
     return BIRTHDAY_DATA.gallery.photos.filter((p) => !hidden.has(p.id));
   });
   const [isLoadingCloud, setIsLoadingCloud] = useState<boolean>(Boolean(supabase));
@@ -143,32 +141,33 @@ export const MemoryGallery: React.FC = () => {
     'img-1': 0,
   });
 
-  // Load shared memories from Supabase and merge with visible static defaults
+  // Load shared memories & deleted default IDs from Supabase
   const fetchMemoriesFromSupabase = async (includeHiddenDefaults = false) => {
-    const hidden = includeHiddenDefaults ? new Set<string>() : new Set(getHiddenDefaultIds());
-    const visibleDefaults = BIRTHDAY_DATA.gallery.photos.filter((p) => !hidden.has(p.id));
-
     if (!supabase) {
-      setPhotos(visibleDefaults);
+      const hidden = includeHiddenDefaults ? new Set<string>() : new Set(getLocalHiddenIds(HIDDEN_DEFAULTS_KEY));
+      setPhotos(BIRTHDAY_DATA.gallery.photos.filter((p) => !hidden.has(p.id)));
       setIsLoadingCloud(false);
       return;
     }
 
     try {
       setIsLoadingCloud(true);
-      const { data, error } = await supabase
-        .from('memories')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const [memoriesRes, hiddenIds] = await Promise.all([
+        supabase.from('memories').select('*').order('created_at', { ascending: false }),
+        includeHiddenDefaults
+          ? Promise.resolve(new Set<string>())
+          : fetchDeletedDefaultIds('memory', HIDDEN_DEFAULTS_KEY),
+      ]);
 
-      if (error) {
-        console.error('Error fetching Supabase memories:', error.message);
+      if (memoriesRes.error) {
+        console.error('Error fetching Supabase memories:', memoriesRes.error.message);
         return;
       }
 
-      const rows = (data || []) as SupabaseMemoryRow[];
+      const rows = (memoriesRes.data || []) as SupabaseMemoryRow[];
       cloudMemoryIdsRef.current = new Set(rows.map((r) => r.id));
 
+      const visibleDefaults = BIRTHDAY_DATA.gallery.photos.filter((p) => !hiddenIds.has(p.id));
       const cloudPhotos = rows.map(mapSupabaseMemoryToPhoto);
       setPhotos([...cloudPhotos, ...visibleDefaults]);
 
@@ -248,7 +247,7 @@ export const MemoryGallery: React.FC = () => {
     setSelectedPhotoIndex((selectedPhotoIndex - 1 + photos.length) % photos.length);
   };
 
-  // Delete / Trash a photo permanently (Supabase row + storage or hidden default)
+  // Delete / Trash a photo permanently (Supabase row + storage bucket or deleted_items)
   const handleDeletePhoto = async (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     if (!window.confirm('Remove this photo memory from the scrapbook?')) {
@@ -256,38 +255,52 @@ export const MemoryGallery: React.FC = () => {
     }
 
     const targetPhoto = photos.find((p) => p.id === id);
-    const isCloud = cloudMemoryIdsRef.current.has(id);
+    const isCloud = cloudMemoryIdsRef.current.has(id) || isUuid(id);
 
-    if (isCloud && supabase) {
+    if (isCloud) {
+      if (!supabase) {
+        alert('Supabase is not configured. Could not delete memory.');
+        return;
+      }
+
       const { data: deletedRows, error } = await supabase
         .from('memories')
         .delete()
         .eq('id', id)
         .select();
 
-      if (error || !deletedRows || deletedRows.length === 0) {
+      if (error) {
+        console.error('Supabase delete memory error:', error.message);
+        alert(`Failed to delete memory from Supabase: ${error.message}`);
+        return;
+      }
+
+      if (!deletedRows || deletedRows.length === 0) {
+        console.error('Supabase delete memory blocked or matched 0 rows.');
         alert(
-          'Could not delete from Supabase database. Make sure you ran the DELETE policy SQL in Supabase SQL Editor (or delete the row in Supabase Table Editor).'
+          'Could not delete memory from Supabase. Ensure the public DELETE policy is enabled on the memories table.'
         );
         return;
       }
 
       cloudMemoryIdsRef.current.delete(id);
 
-      // Remove uploaded image file from storage bucket if hosted there
-      if (targetPhoto?.url.includes(`/storage/v1/object/public/${SCRAPBOOK_BUCKET}/`)) {
-        const fileName = targetPhoto.url.split(`/storage/v1/object/public/${SCRAPBOOK_BUCKET}/`)[1];
-        if (fileName) {
-          await supabase.storage.from(SCRAPBOOK_BUCKET).remove([decodeURIComponent(fileName)]);
+      // Remove uploaded image file from `scrapbook-photos` storage bucket if hosted there
+      const publicMarker = `/storage/v1/object/public/${SCRAPBOOK_BUCKET}/`;
+      if (targetPhoto?.url.includes(publicMarker)) {
+        const rawPath = targetPhoto.url.split(publicMarker)[1]?.split('?')[0];
+        if (rawPath) {
+          const { error: storageError } = await supabase.storage
+            .from(SCRAPBOOK_BUCKET)
+            .remove([decodeURIComponent(rawPath)]);
+          if (storageError) {
+            console.warn('Could not delete file from scrapbook-photos storage:', storageError.message);
+          }
         }
       }
     } else {
-      // Persist deletion of static default cards across reloads
-      const hidden = new Set(getHiddenDefaultIds());
-      hidden.add(id);
-      try {
-        localStorage.setItem(HIDDEN_DEFAULTS_KEY, JSON.stringify([...hidden]));
-      } catch {}
+      // Static hardcoded default entry from birthdayData.ts -> persist in `deleted_items`
+      await markDefaultItemDeleted('memory', id, HIDDEN_DEFAULTS_KEY);
     }
 
     setPhotos((prev) => prev.filter((p) => p.id !== id));
@@ -298,12 +311,10 @@ export const MemoryGallery: React.FC = () => {
   };
 
   // Restore default + cloud memories
-  const handleRestoreDefaults = () => {
+  const handleRestoreDefaults = async () => {
     if (window.confirm('Reload scrapbook memories from the cloud & defaults?')) {
-      try {
-        localStorage.removeItem(HIDDEN_DEFAULTS_KEY);
-      } catch {}
-      fetchMemoriesFromSupabase(true);
+      await clearDeletedDefaultIds('memory', HIDDEN_DEFAULTS_KEY);
+      await fetchMemoriesFromSupabase(true);
       soundEffects.playConfettiPop();
     }
   };
