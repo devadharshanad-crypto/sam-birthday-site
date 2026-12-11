@@ -116,6 +116,7 @@ export const BirthdayMessageGallery: React.FC = () => {
   const [isLoadingCloud, setIsLoadingCloud] = useState<boolean>(Boolean(supabase));
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const cloudMessageIdsRef = useRef<Set<string>>(new Set());
+  const deletingIdsRef = useRef<Set<string>>(new Set());
 
   // Modal State for Adding a New Message
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -207,49 +208,46 @@ export const BirthdayMessageGallery: React.FC = () => {
   };
 
   const handleDeleteLetter = async (id: string) => {
+    if (deletingIdsRef.current.has(id)) return;
     if (!window.confirm('Permanently remove this message?')) {
       return;
     }
 
+    deletingIdsRef.current.add(id);
     const isCloud = cloudMessageIdsRef.current.has(id) || isUuid(id);
 
-    if (isCloud) {
-      if (!supabase) {
-        alert('Supabase is not configured. Could not delete message.');
-        return;
+    try {
+      if (isCloud) {
+        if (!supabase) {
+          alert('Supabase is not configured. Could not delete message.');
+          return;
+        }
+
+        const { error } = await supabase
+          .from('messages')
+          .delete()
+          .eq('id', id);
+
+        if (error) {
+          console.error('Supabase delete message error:', error.message);
+          alert(`Failed to delete message from Supabase: ${error.message}`);
+          return;
+        }
+
+        cloudMessageIdsRef.current.delete(id);
+      } else {
+        // Static hardcoded default entry from birthdayData.ts -> persist in `deleted_items`
+        await markDefaultItemDeleted('message', id, HIDDEN_DEFAULT_MESSAGES_KEY);
       }
 
-      const { data: deletedRows, error } = await supabase
-        .from('messages')
-        .delete()
-        .eq('id', id)
-        .select();
-
-      if (error) {
-        console.error('Supabase delete message error:', error.message);
-        alert(`Failed to delete message from Supabase: ${error.message}`);
-        return;
+      if (activeMessage?.id === id) {
+        setActiveMessage(null);
       }
-
-      if (!deletedRows || deletedRows.length === 0) {
-        console.error('Supabase delete message blocked or matched 0 rows.');
-        alert(
-          'Could not delete message from Supabase. Ensure the public DELETE policy is enabled on the messages table.'
-        );
-        return;
-      }
-
-      cloudMessageIdsRef.current.delete(id);
-    } else {
-      // Static hardcoded default entry from birthdayData.ts -> persist in `deleted_items`
-      await markDefaultItemDeleted('message', id, HIDDEN_DEFAULT_MESSAGES_KEY);
+      setFriends((prev) => prev.filter((f) => f.id !== id));
+      soundEffects.playPointSound();
+    } finally {
+      deletingIdsRef.current.delete(id);
     }
-
-    if (activeMessage?.id === id) {
-      setActiveMessage(null);
-    }
-    setFriends((prev) => prev.filter((f) => f.id !== id));
-    soundEffects.playPointSound();
   };
 
   const handleRestoreDefaults = async () => {

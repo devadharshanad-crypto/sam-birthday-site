@@ -135,6 +135,7 @@ export const MemoryGallery: React.FC = () => {
   });
   const [isLoadingCloud, setIsLoadingCloud] = useState<boolean>(Boolean(supabase));
   const cloudMemoryIdsRef = useRef<Set<string>>(new Set());
+  const deletingIdsRef = useRef<Set<string>>(new Set());
 
   // Likes counter per photo (cloud rows backed by Supabase)
   const [likes, setLikes] = useState<Record<string, number>>({
@@ -250,64 +251,61 @@ export const MemoryGallery: React.FC = () => {
   // Delete / Trash a photo permanently (Supabase row + storage bucket or deleted_items)
   const handleDeletePhoto = async (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
+    if (deletingIdsRef.current.has(id)) return;
     if (!window.confirm('Remove this photo memory from the scrapbook?')) {
       return;
     }
 
+    deletingIdsRef.current.add(id);
     const targetPhoto = photos.find((p) => p.id === id);
     const isCloud = cloudMemoryIdsRef.current.has(id) || isUuid(id);
 
-    if (isCloud) {
-      if (!supabase) {
-        alert('Supabase is not configured. Could not delete memory.');
-        return;
-      }
+    try {
+      if (isCloud) {
+        if (!supabase) {
+          alert('Supabase is not configured. Could not delete memory.');
+          return;
+        }
 
-      const { data: deletedRows, error } = await supabase
-        .from('memories')
-        .delete()
-        .eq('id', id)
-        .select();
+        const { error } = await supabase
+          .from('memories')
+          .delete()
+          .eq('id', id);
 
-      if (error) {
-        console.error('Supabase delete memory error:', error.message);
-        alert(`Failed to delete memory from Supabase: ${error.message}`);
-        return;
-      }
+        if (error) {
+          console.error('Supabase delete memory error:', error.message);
+          alert(`Failed to delete memory from Supabase: ${error.message}`);
+          return;
+        }
 
-      if (!deletedRows || deletedRows.length === 0) {
-        console.error('Supabase delete memory blocked or matched 0 rows.');
-        alert(
-          'Could not delete memory from Supabase. Ensure the public DELETE policy is enabled on the memories table.'
-        );
-        return;
-      }
+        cloudMemoryIdsRef.current.delete(id);
 
-      cloudMemoryIdsRef.current.delete(id);
-
-      // Remove uploaded image file from `scrapbook-photos` storage bucket if hosted there
-      const publicMarker = `/storage/v1/object/public/${SCRAPBOOK_BUCKET}/`;
-      if (targetPhoto?.url.includes(publicMarker)) {
-        const rawPath = targetPhoto.url.split(publicMarker)[1]?.split('?')[0];
-        if (rawPath) {
-          const { error: storageError } = await supabase.storage
-            .from(SCRAPBOOK_BUCKET)
-            .remove([decodeURIComponent(rawPath)]);
-          if (storageError) {
-            console.warn('Could not delete file from scrapbook-photos storage:', storageError.message);
+        // Remove uploaded image file from `scrapbook-photos` storage bucket if hosted there
+        const publicMarker = `/storage/v1/object/public/${SCRAPBOOK_BUCKET}/`;
+        if (targetPhoto?.url.includes(publicMarker)) {
+          const rawPath = targetPhoto.url.split(publicMarker)[1]?.split('?')[0];
+          if (rawPath) {
+            const { error: storageError } = await supabase.storage
+              .from(SCRAPBOOK_BUCKET)
+              .remove([decodeURIComponent(rawPath)]);
+            if (storageError) {
+              console.warn('Could not delete file from scrapbook-photos storage:', storageError.message);
+            }
           }
         }
+      } else {
+        // Static hardcoded default entry from birthdayData.ts -> persist in `deleted_items`
+        await markDefaultItemDeleted('memory', id, HIDDEN_DEFAULTS_KEY);
       }
-    } else {
-      // Static hardcoded default entry from birthdayData.ts -> persist in `deleted_items`
-      await markDefaultItemDeleted('memory', id, HIDDEN_DEFAULTS_KEY);
-    }
 
-    setPhotos((prev) => prev.filter((p) => p.id !== id));
-    if (selectedPhotoIndex !== null) {
-      setSelectedPhotoIndex(null);
+      setPhotos((prev) => prev.filter((p) => p.id !== id));
+      if (selectedPhotoIndex !== null) {
+        setSelectedPhotoIndex(null);
+      }
+      soundEffects.playPointSound();
+    } finally {
+      deletingIdsRef.current.delete(id);
     }
-    soundEffects.playPointSound();
   };
 
   // Restore default + cloud memories
@@ -531,6 +529,7 @@ export const MemoryGallery: React.FC = () => {
 
               {/* Delete / Trash Button in Top-Right Corner */}
               <button
+                type="button"
                 onClick={(e) => handleDeletePhoto(photo.id, e)}
                 title="Remove this memory from scrapbook"
                 className="absolute top-4 right-4 z-20 w-7 h-7 rounded-full bg-stone-900/60 hover:bg-rose-600 text-white flex items-center justify-center opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-all shadow-md cursor-pointer hover:scale-110 active:scale-95"

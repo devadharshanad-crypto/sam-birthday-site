@@ -40,6 +40,7 @@ export const EnvelopeCard: React.FC<EnvelopeCardProps> = ({
         {/* Delete / Trash Button in Top Left Corner */}
         {onDelete && (
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onDelete(friend.id);
