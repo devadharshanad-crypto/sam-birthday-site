@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Sparkles, X, Heart, HeartHandshake, Plus, Send, RotateCcw } from 'lucide-react';
+import { Mail, Sparkles, X, Heart, HeartHandshake, Plus, Send, RotateCcw, Loader2 } from 'lucide-react';
 import { BIRTHDAY_DATA } from '../../config/birthdayData';
 import type { FriendMessage } from '../../config/birthdayData';
 import { EnvelopeCard } from './EnvelopeCard';
 import { soundEffects } from '../../utils/soundEffects';
 import { fireHeartBurst, fireGrandBirthdayConfetti } from '../../utils/confetti';
+import { supabase, type SupabaseMessageRow } from '../../lib/supabase';
 
 const ENVELOPE_THEMES = [
   {
@@ -70,33 +71,90 @@ const ENVELOPE_THEMES = [
   },
 ];
 
+const formatMessageDate = (isoDate?: string): string => {
+  if (!isoDate) return 'Just now';
+  const parsed = new Date(isoDate);
+  if (Number.isNaN(parsed.getTime())) return 'Just now';
+  return parsed.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+};
+
+const mapSupabaseMessageToFriend = (row: SupabaseMessageRow): FriendMessage => {
+  const matchedTheme =
+    ENVELOPE_THEMES.find((t) => t.name === row.envelope_style) || ENVELOPE_THEMES[0];
+
+  return {
+    id: row.id,
+    senderName: row.sender_name,
+    relationship: '',
+    previewHint: 'Birthday message inside ✨',
+    message: row.message_text,
+    envelopeColor: matchedTheme.color,
+    signature: `— ${row.sender_name}`,
+    date: formatMessageDate(row.created_at),
+  };
+};
+
 export const BirthdayMessageGallery: React.FC = () => {
   const [activeMessage, setActiveMessage] = useState<FriendMessage | null>(null);
   const [openedIds, setOpenedIds] = useState<Set<string>>(new Set());
 
-  // Interactive Friends Letters with LocalStorage Persistence
-  const [friends, setFriends] = useState<FriendMessage[]>(() => {
-    try {
-      const saved = localStorage.getItem('sam_secret_letters');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return BIRTHDAY_DATA.messagesSection.friends;
+  // Friends messages merged from Supabase + default static entries in birthdayData.ts
+  const [friends, setFriends] = useState<FriendMessage[]>(BIRTHDAY_DATA.messagesSection.friends);
+  const [likes, setLikes] = useState<Record<string, number>>({
+    'msg-1': 12,
+    'msg-2': 14,
   });
+  const [isLoadingCloud, setIsLoadingCloud] = useState<boolean>(Boolean(supabase));
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const cloudMessageIdsRef = useRef<Set<string>>(new Set());
 
-  useEffect(() => {
-    try {
-      localStorage.setItem('sam_secret_letters', JSON.stringify(friends));
-    } catch {}
-  }, [friends]);
-
-  // Modal State for Adding a New Letter
+  // Modal State for Adding a New Message
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [senderName, setSenderName] = useState('');
   const [messageText, setMessageText] = useState('');
   const [selectedThemeIndex, setSelectedThemeIndex] = useState(0);
+
+  const fetchMessagesFromSupabase = async () => {
+    if (!supabase) {
+      setIsLoadingCloud(false);
+      return;
+    }
+
+    try {
+      setIsLoadingCloud(true);
+      const { data, error } = await supabase
+        .from('messages')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Error fetching Supabase messages:', error.message);
+        return;
+      }
+
+      const rows = (data || []) as SupabaseMessageRow[];
+      cloudMessageIdsRef.current = new Set(rows.map((r) => r.id));
+
+      const cloudMessages = rows.map(mapSupabaseMessageToFriend);
+      setFriends([...cloudMessages, ...BIRTHDAY_DATA.messagesSection.friends]);
+
+      setLikes((prev) => {
+        const merged = { ...prev };
+        rows.forEach((row) => {
+          merged[row.id] = row.likes ?? 0;
+        });
+        return merged;
+      });
+    } catch (err) {
+      console.error('Failed to load messages:', err);
+    } finally {
+      setIsLoadingCloud(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchMessagesFromSupabase();
+  }, []);
 
   const handleOpenEnvelope = (friend: FriendMessage) => {
     setActiveMessage(friend);
@@ -111,8 +169,28 @@ export const BirthdayMessageGallery: React.FC = () => {
     setActiveMessage(null);
   };
 
+  const handleLikeMessage = async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const nextLikes = (likes[id] || 0) + 1;
+    setLikes((prev) => ({ ...prev, [id]: nextLikes }));
+    soundEffects.playConfettiPop();
+    const rect = (e.target as HTMLElement).getBoundingClientRect();
+    fireHeartBurst(rect.left / window.innerWidth, rect.top / window.innerHeight);
+
+    if (supabase && cloudMessageIdsRef.current.has(id)) {
+      const { error } = await supabase
+        .from('messages')
+        .update({ likes: nextLikes })
+        .eq('id', id);
+
+      if (error) {
+        console.error('Failed to update message likes:', error.message);
+      }
+    }
+  };
+
   const handleDeleteLetter = (id: string) => {
-    if (window.confirm('Remove this message from the gallery?')) {
+    if (window.confirm('Remove this message from view?')) {
       setFriends((prev) => prev.filter((f) => f.id !== id));
       setOpenedIds((prev) => {
         const next = new Set(prev);
@@ -124,37 +202,58 @@ export const BirthdayMessageGallery: React.FC = () => {
   };
 
   const handleRestoreDefaults = () => {
-    if (window.confirm('Restore original letters from Deva & Harshini?')) {
-      setFriends(BIRTHDAY_DATA.messagesSection.friends);
-      try {
-        localStorage.removeItem('sam_secret_letters');
-      } catch {}
+    if (window.confirm('Reload messages from cloud & defaults?')) {
+      fetchMessagesFromSupabase();
       soundEffects.playConfettiPop();
     }
   };
 
-  const handleAddLetterSubmit = (e: React.FormEvent) => {
+  const handleAddLetterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (!senderName.trim() || !messageText.trim()) return;
 
-    const theme = ENVELOPE_THEMES[selectedThemeIndex] || ENVELOPE_THEMES[0];
-    const newLetter: FriendMessage = {
-      id: `letter-${Date.now()}`,
-      senderName: senderName.trim(),
-      relationship: '',
-      previewHint: 'Birthday message inside ✨',
-      message: messageText.trim(),
-      envelopeColor: theme.color,
-      signature: `— ${senderName.trim()}`,
-      date: 'Just now',
-    };
+    if (!supabase) {
+      alert('Supabase is not configured. Please check your environment variables.');
+      return;
+    }
 
-    setFriends((prev) => [newLetter, ...prev]);
-    setIsAddModalOpen(false);
-    setSenderName('');
-    setMessageText('');
-    soundEffects.playEnvelopeOpenSound();
-    fireGrandBirthdayConfetti();
+    const theme = ENVELOPE_THEMES[selectedThemeIndex] || ENVELOPE_THEMES[0];
+
+    try {
+      setIsSubmitting(true);
+      const { data: insertedRow, error } = await supabase
+        .from('messages')
+        .insert({
+          sender_name: senderName.trim(),
+          envelope_style: theme.name,
+          message_text: messageText.trim(),
+          likes: 0,
+        })
+        .select()
+        .single();
+
+      if (error) {
+        throw new Error(`Could not save message: ${error.message}`);
+      }
+
+      const savedRow = insertedRow as SupabaseMessageRow;
+      cloudMessageIdsRef.current.add(savedRow.id);
+
+      const newLetter = mapSupabaseMessageToFriend(savedRow);
+      setFriends((prev) => [newLetter, ...prev]);
+      setLikes((prev) => ({ ...prev, [savedRow.id]: savedRow.likes ?? 0 }));
+      setIsAddModalOpen(false);
+      setSenderName('');
+      setMessageText('');
+      soundEffects.playEnvelopeOpenSound();
+      fireGrandBirthdayConfetti();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Something went wrong saving your message.';
+      alert(msg);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -186,7 +285,11 @@ export const BirthdayMessageGallery: React.FC = () => {
 
           {/* Counter showing how many messages Sam has opened */}
           <div className="inline-flex items-center gap-3 bg-white/90 dark:bg-stone-900/90 backdrop-blur-md px-5 py-2 rounded-full border border-stone-200 dark:border-stone-800 shadow-xs">
-            <HeartHandshake className="w-4 h-4 text-rose-500" />
+            {isLoadingCloud ? (
+              <Loader2 className="w-4 h-4 animate-spin text-rose-500" />
+            ) : (
+              <HeartHandshake className="w-4 h-4 text-rose-500" />
+            )}
             <span className="text-xs sm:text-sm font-semibold text-stone-700 dark:text-stone-300">
               Opened {openedIds.size} of {friends.length} messages
             </span>
@@ -234,7 +337,9 @@ export const BirthdayMessageGallery: React.FC = () => {
               key={friend.id}
               friend={friend}
               isOpened={openedIds.has(friend.id)}
+              likesCount={likes[friend.id] || 0}
               onOpen={() => handleOpenEnvelope(friend)}
+              onLike={handleLikeMessage}
               onDelete={handleDeleteLetter}
               index={index}
             />
@@ -347,10 +452,20 @@ export const BirthdayMessageGallery: React.FC = () => {
                   </button>
                   <button
                     type="submit"
-                    className="px-6 py-2.5 rounded-full bg-gradient-to-r from-rose-600 to-amber-500 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 cursor-pointer hover:scale-105"
+                    disabled={isSubmitting}
+                    className="px-6 py-2.5 rounded-full bg-gradient-to-r from-rose-600 to-amber-500 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 cursor-pointer hover:scale-105 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    <Send className="w-3.5 h-3.5" />
-                    <span>Seal & Deliver Message ✨</span>
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Sending to Cloud...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-3.5 h-3.5" />
+                        <span>Seal & Deliver Message ✨</span>
+                      </>
+                    )}
                   </button>
                 </div>
               </form>
@@ -430,12 +545,16 @@ export const BirthdayMessageGallery: React.FC = () => {
                   </p>
                 </div>
 
-                {/* Sign-off & Signature */}
+                {/* Sign-off & Like Button & Signature */}
                 <div className="mt-8 pt-4 border-t border-amber-900/10 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-xs text-rose-700 font-semibold">
+                  <button
+                    type="button"
+                    onClick={(e) => handleLikeMessage(activeMessage.id, e)}
+                    className="flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 transition-all cursor-pointer active:scale-95 shadow-xs"
+                  >
                     <Heart className="w-4 h-4 fill-rose-500 text-rose-500" />
-                    <span>Sent with endless love</span>
-                  </div>
+                    <span>{likes[activeMessage.id] || 0} Loves</span>
+                  </button>
 
                   <p className="font-['Caveat',cursive] text-2xl sm:text-3xl font-bold text-amber-900">
                     {activeMessage.signature}

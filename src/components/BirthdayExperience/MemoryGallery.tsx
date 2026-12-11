@@ -16,11 +16,13 @@ import {
   RotateCcw,
   Camera,
   Check,
+  Loader2,
 } from 'lucide-react';
 import { BIRTHDAY_DATA } from '../../config/birthdayData';
 import type { BirthdayPhoto } from '../../config/birthdayData';
 import { soundEffects } from '../../utils/soundEffects';
 import { firePaperTearParticles, fireGrandBirthdayConfetti } from '../../utils/confetti';
+import { supabase, SCRAPBOOK_BUCKET, type SupabaseMemoryRow } from '../../lib/supabase';
 
 // Available decorative tape colors for scrapbook styling
 const TAPE_OPTIONS = [
@@ -32,17 +34,17 @@ const TAPE_OPTIONS = [
 ];
 
 /**
- * Compresses an uploaded image file into an optimized JPEG Data URL.
- * Resizes large dimensions to max 1000px so it fits safely inside localStorage.
+ * Compresses an uploaded image file into an optimized JPEG Blob and preview Data URL.
+ * Resizes large dimensions to max 1200px for fast Supabase Storage uploads.
  */
-const compressImageFile = (file: File): Promise<string> => {
+const compressImageFile = (file: File): Promise<{ blob: Blob; previewUrl: string }> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        const maxDimension = 1000;
+        const maxDimension = 1200;
         let width = img.width;
         let height = img.height;
 
@@ -63,9 +65,20 @@ const compressImageFile = (file: File): Promise<string> => {
         const ctx = canvas.getContext('2d');
         if (ctx) {
           ctx.drawImage(img, 0, 0, width, height);
-          resolve(canvas.toDataURL('image/jpeg', 0.82));
+          const previewUrl = canvas.toDataURL('image/jpeg', 0.85);
+          canvas.toBlob(
+            (blob) => {
+              if (blob) {
+                resolve({ blob, previewUrl });
+              } else {
+                reject(new Error('Failed to compress image blob'));
+              }
+            },
+            'image/jpeg',
+            0.85
+          );
         } else {
-          resolve(e.target?.result as string);
+          reject(new Error('Canvas context unavailable'));
         }
       };
       img.onerror = () => reject(new Error('Failed to load image for processing'));
@@ -76,46 +89,88 @@ const compressImageFile = (file: File): Promise<string> => {
   });
 };
 
+const getStableRotation = (seed: string): number => {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 31 + seed.charCodeAt(i)) | 0;
+  }
+  const normalized = ((Math.abs(hash) % 60) - 30) / 10; // -3.0 to +2.9 deg
+  return Number(normalized.toFixed(1));
+};
+
+const formatMemoryDate = (isoDate?: string): string => {
+  if (!isoDate) return 'Special Memory';
+  const parsed = new Date(isoDate);
+  if (Number.isNaN(parsed.getTime())) return 'Special Memory';
+  return parsed.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+};
+
+const mapSupabaseMemoryToPhoto = (row: SupabaseMemoryRow): BirthdayPhoto => ({
+  id: row.id,
+  placeholderName: (row.sender_name || 'FRIEND').trim().toUpperCase(),
+  url: row.image_url,
+  caption: row.title,
+  date: formatMemoryDate(row.created_at),
+  location: row.location || 'With Sam',
+  rotation: getStableRotation(row.id),
+  tapeColor: row.tape_color || TAPE_OPTIONS[0].color,
+  note: row.story || 'One of the best memories with Samyuktha! ❤️',
+});
+
 export const MemoryGallery: React.FC = () => {
-  // Photos stored with LocalStorage persistence
-  const [photos, setPhotos] = useState<BirthdayPhoto[]>(() => {
-    try {
-      const saved = localStorage.getItem('sam_scrapbook_photos');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return BIRTHDAY_DATA.gallery.photos;
+  const [photos, setPhotos] = useState<BirthdayPhoto[]>(BIRTHDAY_DATA.gallery.photos);
+  const [isLoadingCloud, setIsLoadingCloud] = useState<boolean>(Boolean(supabase));
+  const cloudMemoryIdsRef = useRef<Set<string>>(new Set());
+
+  // Likes counter per photo (cloud rows backed by Supabase)
+  const [likes, setLikes] = useState<Record<string, number>>({
+    'img-1': 18,
+    'img-2': 24,
+    'img-3': 16,
   });
 
-  // Sync photos to LocalStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem('sam_scrapbook_photos', JSON.stringify(photos));
-    } catch (err) {
-      console.warn('LocalStorage limit reached for scrapbook photos:', err);
+  // Load shared memories from Supabase and merge with static defaults
+  const fetchMemoriesFromSupabase = async () => {
+    if (!supabase) {
+      setIsLoadingCloud(false);
+      return;
     }
-  }, [photos]);
 
-  // Likes counter per photo
-  const [likes, setLikes] = useState<Record<string, number>>(() => {
     try {
-      const saved = localStorage.getItem('sam_scrapbook_likes');
-      if (saved) return JSON.parse(saved);
-    } catch {}
-    return {
-      'img-1': 18,
-      'img-2': 24,
-      'img-3': 16,
-    };
-  });
+      setIsLoadingCloud(true);
+      const { data, error } = await supabase
+        .from('memories')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Error fetching Supabase memories:', error.message);
+        return;
+      }
+
+      const rows = (data || []) as SupabaseMemoryRow[];
+      cloudMemoryIdsRef.current = new Set(rows.map((r) => r.id));
+
+      const cloudPhotos = rows.map(mapSupabaseMemoryToPhoto);
+      setPhotos([...cloudPhotos, ...BIRTHDAY_DATA.gallery.photos]);
+
+      setLikes((prev) => {
+        const merged = { ...prev };
+        rows.forEach((row) => {
+          merged[row.id] = row.likes ?? 0;
+        });
+        return merged;
+      });
+    } catch (err) {
+      console.error('Failed to load memories:', err);
+    } finally {
+      setIsLoadingCloud(false);
+    }
+  };
 
   useEffect(() => {
-    try {
-      localStorage.setItem('sam_scrapbook_likes', JSON.stringify(likes));
-    } catch {}
-  }, [likes]);
+    fetchMemoriesFromSupabase();
+  }, []);
 
   // Lightbox Modal state
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
@@ -124,13 +179,14 @@ export const MemoryGallery: React.FC = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [uploadMode, setUploadMode] = useState<'upload' | 'url'>('upload');
   const [imagePreview, setImagePreview] = useState<string>('');
+  const [compressedBlob, setCompressedBlob] = useState<Blob | null>(null);
   const [caption, setCaption] = useState('');
   const [friendName, setFriendName] = useState('');
-  const [date, setDate] = useState('Special Memory');
   const [location, setLocation] = useState('With Sam');
   const [note, setNote] = useState('');
   const [selectedTapeColor, setSelectedTapeColor] = useState(TAPE_OPTIONS[0].color);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleOpenPhoto = (index: number) => {
@@ -142,12 +198,24 @@ export const MemoryGallery: React.FC = () => {
     setSelectedPhotoIndex(null);
   };
 
-  const handleLike = (id: string, e: React.MouseEvent) => {
+  const handleLike = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setLikes((prev) => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
+    const nextLikes = (likes[id] || 0) + 1;
+    setLikes((prev) => ({ ...prev, [id]: nextLikes }));
     soundEffects.playConfettiPop();
     const rect = (e.target as HTMLElement).getBoundingClientRect();
     firePaperTearParticles(rect.left / window.innerWidth, rect.top / window.innerHeight);
+
+    if (supabase && cloudMemoryIdsRef.current.has(id)) {
+      const { error } = await supabase
+        .from('memories')
+        .update({ likes: nextLikes })
+        .eq('id', id);
+
+      if (error) {
+        console.error('Failed to update memory likes:', error.message);
+      }
+    }
   };
 
   const handleNext = (e: React.MouseEvent) => {
@@ -174,13 +242,10 @@ export const MemoryGallery: React.FC = () => {
     }
   };
 
-  // Restore default original memories
+  // Restore default + cloud memories
   const handleRestoreDefaults = () => {
-    if (window.confirm('Restore the original scrapbook memories?')) {
-      setPhotos(BIRTHDAY_DATA.gallery.photos);
-      try {
-        localStorage.removeItem('sam_scrapbook_photos');
-      } catch {}
+    if (window.confirm('Reload scrapbook memories from the cloud & defaults?')) {
+      fetchMemoriesFromSupabase();
       soundEffects.playConfettiPop();
     }
   };
@@ -192,18 +257,21 @@ export const MemoryGallery: React.FC = () => {
 
     try {
       setIsProcessingImage(true);
-      const compressedDataUrl = await compressImageFile(file);
-      setImagePreview(compressedDataUrl);
-    } catch (err) {
+      const { blob, previewUrl } = await compressImageFile(file);
+      setCompressedBlob(blob);
+      setImagePreview(previewUrl);
+    } catch {
       alert('Could not read image. Please try another photo or use an image URL.');
     } finally {
       setIsProcessingImage(false);
     }
   };
 
-  // Submit new photo memory
-  const handleAddMemorySubmit = (e: React.FormEvent) => {
+  // Submit new photo memory to Supabase Storage & Database
+  const handleAddMemorySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     if (!imagePreview.trim()) {
       alert('Please upload a photo or paste an image link first!');
       return;
@@ -213,36 +281,83 @@ export const MemoryGallery: React.FC = () => {
       return;
     }
 
-    // Generate random subtle tilt between -3.5 and +3.5 degrees
-    const randomTilt = +(Math.random() * 6 - 3).toFixed(1);
-    const newId = `memory-${Date.now()}`;
-    const badgeText = friendName.trim() ? friendName.trim().toUpperCase() : `IMG ${photos.length + 1}`;
+    const senderDisplay = friendName.trim() || 'Friend';
+    const memoryTitle = caption.trim();
+    const memoryLocation = location.trim() || 'With Sam';
+    const memoryStory = note.trim() || 'One of the best memories with Samyuktha! ❤️';
 
-    const newMemory: BirthdayPhoto = {
-      id: newId,
-      placeholderName: badgeText,
-      url: imagePreview.trim(),
-      caption: caption.trim(),
-      date: date.trim() || 'Special Memory',
-      location: location.trim() || 'With Sam',
-      rotation: randomTilt,
-      tapeColor: selectedTapeColor,
-      note: note.trim() || 'One of the best memories with Samyuktha! ❤️',
-    };
+    if (!supabase) {
+      alert('Supabase is not configured. Please check your environment variables.');
+      return;
+    }
 
-    setPhotos((prev) => [newMemory, ...prev]);
-    setIsAddModalOpen(false);
+    try {
+      setIsSubmitting(true);
+      let finalImageUrl = imagePreview.trim();
 
-    // Reset Form
-    setImagePreview('');
-    setCaption('');
-    setFriendName('');
-    setDate('Special Memory');
-    setLocation('With Sam');
-    setNote('');
+      // Upload file blob to Supabase `scrapbook-photos` bucket when uploaded from device
+      if (uploadMode === 'upload' && compressedBlob) {
+        const fileName = `memory-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+        const { error: uploadError } = await supabase.storage
+          .from(SCRAPBOOK_BUCKET)
+          .upload(fileName, compressedBlob, {
+            contentType: 'image/jpeg',
+            upsert: false,
+          });
 
-    soundEffects.playLevelWinSound();
-    fireGrandBirthdayConfetti();
+        if (uploadError) {
+          throw new Error(`Photo upload failed: ${uploadError.message}`);
+        }
+
+        const { data: publicUrlData } = supabase.storage
+          .from(SCRAPBOOK_BUCKET)
+          .getPublicUrl(fileName);
+
+        finalImageUrl = publicUrlData.publicUrl;
+      }
+
+      const { data: insertedRow, error: insertError } = await supabase
+        .from('memories')
+        .insert({
+          title: memoryTitle,
+          sender_name: senderDisplay,
+          location: memoryLocation,
+          tape_color: selectedTapeColor,
+          story: memoryStory,
+          image_url: finalImageUrl,
+          likes: 0,
+        })
+        .select()
+        .single();
+
+      if (insertError) {
+        throw new Error(`Could not save memory: ${insertError.message}`);
+      }
+
+      const savedRow = insertedRow as SupabaseMemoryRow;
+      cloudMemoryIdsRef.current.add(savedRow.id);
+
+      const newMemory = mapSupabaseMemoryToPhoto(savedRow);
+      setPhotos((prev) => [newMemory, ...prev]);
+      setLikes((prev) => ({ ...prev, [savedRow.id]: savedRow.likes ?? 0 }));
+      setIsAddModalOpen(false);
+
+      // Reset Form
+      setImagePreview('');
+      setCompressedBlob(null);
+      setCaption('');
+      setFriendName('');
+      setLocation('With Sam');
+      setNote('');
+
+      soundEffects.playLevelWinSound();
+      fireGrandBirthdayConfetti();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Something went wrong saving your memory.';
+      alert(msg);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -274,6 +389,7 @@ export const MemoryGallery: React.FC = () => {
 
           {/* Photos Counter */}
           <div className="inline-flex items-center gap-2 bg-white/90 dark:bg-stone-900/90 backdrop-blur-md px-4 py-2 rounded-full border border-stone-200 dark:border-stone-800 text-xs font-semibold text-stone-700 dark:text-stone-300 shadow-xs">
+            {isLoadingCloud && <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-500" />}
             <span>{photos.length} Cherished Memories</span>
           </div>
 
@@ -467,7 +583,10 @@ export const MemoryGallery: React.FC = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setUploadMode('url')}
+                    onClick={() => {
+                      setUploadMode('url');
+                      setCompressedBlob(null);
+                    }}
                     className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       uploadMode === 'url'
                         ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-white shadow-sm'
@@ -641,10 +760,20 @@ export const MemoryGallery: React.FC = () => {
                   </button>
                   <button
                     type="submit"
-                    className="px-6 py-2.5 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 cursor-pointer hover:scale-105 active:scale-95"
+                    disabled={isSubmitting || isProcessingImage}
+                    className="px-6 py-2.5 rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-pink-500 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 cursor-pointer hover:scale-105 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    <Plus className="w-4 h-4 stroke-[2.5]" />
-                    <span>Pin to Scrapbook ✨</span>
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Uploading & Saving...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4 stroke-[2.5]" />
+                        <span>Pin to Scrapbook ✨</span>
+                      </>
+                    )}
                   </button>
                 </div>
               </form>

@@ -1,12 +1,14 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Mail, CheckCircle2, Trash2 } from 'lucide-react';
+import { Mail, CheckCircle2, Trash2, Heart } from 'lucide-react';
 import type { FriendMessage } from '../../config/birthdayData';
 
 interface EnvelopeCardProps {
   friend: FriendMessage;
   isOpened: boolean;
+  likesCount?: number;
   onOpen: () => void;
+  onLike?: (id: string, e: React.MouseEvent) => void;
   onDelete?: (id: string) => void;
   index: number;
 }
@@ -14,7 +16,9 @@ interface EnvelopeCardProps {
 export const EnvelopeCard: React.FC<EnvelopeCardProps> = ({
   friend,
   isOpened,
+  likesCount = 0,
   onOpen,
+  onLike,
   onDelete,
   index,
 }) => {
@@ -92,9 +96,21 @@ export const EnvelopeCard: React.FC<EnvelopeCardProps> = ({
           </p>
         </div>
 
-        {/* Wax Seal in Center Bottom */}
+        {/* Wax Seal & Heart Reaction in Bottom Row */}
         <div className="relative z-10 flex items-center justify-between pt-2 border-t border-black/5">
-          <span className="text-[10px] text-stone-400 font-mono">{friend.date}</span>
+          {onLike ? (
+            <button
+              type="button"
+              onClick={(e) => onLike(friend.id, e)}
+              title="Like this message"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/80 hover:bg-rose-50 text-rose-700 border border-rose-200/80 text-[11px] font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
+            >
+              <Heart className="w-3 h-3 fill-rose-500 text-rose-500" />
+              <span>{likesCount}</span>
+            </button>
+          ) : (
+            <span className="text-[10px] text-stone-400 font-mono">{friend.date}</span>
+          )}
 
           <motion.div
             whileHover={{ scale: 1.15, rotate: 5 }}
