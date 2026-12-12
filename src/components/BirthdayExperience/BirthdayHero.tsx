@@ -8,7 +8,6 @@ import { firePaperTearParticles, fireHeartBurst } from '../../utils/confetti';
 export const BirthdayHero: React.FC = () => {
   const [candlesBlown, setCandlesBlown] = useState<boolean>(false);
   const [wishMade, setWishMade] = useState<boolean>(false);
-  const [heartsCount, setHeartsCount] = useState<number>(0);
   const [activePraise, setActivePraise] = useState<string | null>(null);
 
   const praises = [
@@ -46,7 +45,6 @@ export const BirthdayHero: React.FC = () => {
 
   // Tap on Den's portrait
   const handlePortraitClick = (e: React.MouseEvent) => {
-    setHeartsCount((prev) => prev + 1);
     soundEffects.playConfettiPop();
     const randomPraise = praises[Math.floor(Math.random() * praises.length)];
     setActivePraise(randomPraise);
@@ -230,12 +228,6 @@ export const BirthdayHero: React.FC = () => {
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
-
-        {/* Live Love Counter */}
-        <div className="mt-4 flex items-center gap-2 bg-white/90 dark:bg-stone-900/90 backdrop-blur-sm px-4 py-1.5 rounded-full border border-amber-200 dark:border-amber-500/30 shadow-sm text-xs sm:text-sm font-semibold text-stone-800 dark:text-stone-200">
-          <Heart className="w-4 h-4 text-rose-500 fill-rose-500 animate-pulse" />
-          <span>{heartsCount} Birthday Hearts Sent to Sam!</span>
         </div>
       </motion.div>
 
