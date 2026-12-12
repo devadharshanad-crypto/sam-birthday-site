@@ -13,7 +13,7 @@ import { fireGrandBirthdayConfetti } from '../../utils/confetti';
 import { soundEffects } from '../../utils/soundEffects';
 
 interface BirthdayExperienceProps {
-  onRewrap: () => void;
+  onRewrap?: () => void;
 }
 
 export const BirthdayExperience: React.FC<BirthdayExperienceProps> = ({ onRewrap }) => {
@@ -129,15 +129,17 @@ export const BirthdayExperience: React.FC<BirthdayExperienceProps> = ({ onRewrap
               <span>More Confetti! 🎉</span>
             </motion.button>
 
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={onRewrap}
-              className="px-6 py-3 rounded-full bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-white dark:text-stone-900 font-semibold text-xs sm:text-sm shadow-md transition-all flex items-center gap-2 cursor-pointer"
-            >
-              <Gift className="w-4 h-4 text-amber-400 dark:text-amber-600" />
-              <span>Unwrap Again</span>
-            </motion.button>
+            {onRewrap && (
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={onRewrap}
+                className="px-6 py-3 rounded-full bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-white dark:text-stone-900 font-semibold text-xs sm:text-sm shadow-md transition-all flex items-center gap-2 cursor-pointer"
+              >
+                <Gift className="w-4 h-4 text-amber-400 dark:text-amber-600" />
+                <span>Unwrap Again</span>
+              </motion.button>
+            )}
           </div>
 
           <p className="text-xs text-stone-400 dark:text-stone-500 font-mono pt-8">
