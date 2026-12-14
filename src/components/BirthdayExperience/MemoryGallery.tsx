@@ -17,8 +17,9 @@ import {
   Camera,
   Check,
   Loader2,
+  Lock,
 } from 'lucide-react';
-import { BIRTHDAY_DATA } from '../../config/birthdayData';
+import { BIRTHDAY_DATA, SCRAPBOOK_NOTES_LOCKED } from '../../config/birthdayData';
 import type { BirthdayPhoto } from '../../config/birthdayData';
 import { soundEffects } from '../../utils/soundEffects';
 import { firePaperTearParticles, fireGrandBirthdayConfetti } from '../../utils/confetti';
@@ -114,7 +115,13 @@ const formatMemoryDate = (isoDate?: string): string => {
   return parsed.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 };
 
-const mapSupabaseMemoryToPhoto = (row: SupabaseMemoryRow): BirthdayPhoto => ({
+const mapSupabaseMemoryToPhoto = (
+  row: Partial<SupabaseMemoryRow> &
+    Pick<
+      SupabaseMemoryRow,
+      'id' | 'title' | 'sender_name' | 'location' | 'tape_color' | 'image_url' | 'likes' | 'created_at'
+    >
+): BirthdayPhoto => ({
   id: row.id,
   placeholderName: (row.sender_name || 'FRIEND').trim().toUpperCase(),
   url: row.image_url,
@@ -153,8 +160,13 @@ export const MemoryGallery: React.FC = () => {
 
     try {
       setIsLoadingCloud(true);
+      // When SCRAPBOOK_NOTES_LOCKED is true, omit `story` so inside memory notes stay sealed until reveal
+      const selectColumns = SCRAPBOOK_NOTES_LOCKED
+        ? 'id, title, sender_name, location, tape_color, image_url, likes, created_at'
+        : '*';
+
       const [memoriesRes, hiddenIds] = await Promise.all([
-        supabase.from('memories').select('*').order('created_at', { ascending: false }),
+        supabase.from('memories').select(selectColumns).order('created_at', { ascending: false }),
         includeHiddenDefaults
           ? Promise.resolve(new Set<string>())
           : fetchDeletedDefaultIds('memory', HIDDEN_DEFAULTS_KEY),
@@ -165,7 +177,7 @@ export const MemoryGallery: React.FC = () => {
         return;
       }
 
-      const rows = (memoriesRes.data || []) as SupabaseMemoryRow[];
+      const rows = (memoriesRes.data || []) as unknown as SupabaseMemoryRow[];
       cloudMemoryIdsRef.current = new Set(rows.map((r) => r.id));
 
       const visibleDefaults = BIRTHDAY_DATA.gallery.photos.filter((p) => !hiddenIds.has(p.id));
@@ -383,6 +395,10 @@ export const MemoryGallery: React.FC = () => {
         finalImageUrl = publicUrlData.publicUrl;
       }
 
+      const selectColumns = SCRAPBOOK_NOTES_LOCKED
+        ? 'id, title, sender_name, location, tape_color, image_url, likes, created_at'
+        : '*';
+
       const { data: insertedRow, error: insertError } = await supabase
         .from('memories')
         .insert({
@@ -394,14 +410,14 @@ export const MemoryGallery: React.FC = () => {
           image_url: finalImageUrl,
           likes: 0,
         })
-        .select()
+        .select(selectColumns)
         .single();
 
       if (insertError) {
         throw new Error(`Could not save memory: ${insertError.message}`);
       }
 
-      const savedRow = insertedRow as SupabaseMemoryRow;
+      const savedRow = insertedRow as unknown as SupabaseMemoryRow;
       cloudMemoryIdsRef.current.add(savedRow.id);
 
       const newMemory = mapSupabaseMemoryToPhoto(savedRow);
@@ -586,7 +602,16 @@ export const MemoryGallery: React.FC = () => {
                     <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500" />
                     <span>{likes[photo.id] || 0}</span>
                   </button>
-                  <span className="text-[11px] text-stone-400 dark:text-stone-500 font-medium">Click to read note</span>
+                  {SCRAPBOOK_NOTES_LOCKED ? (
+                    <span className="inline-flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400 font-semibold">
+                      <Lock className="w-3 h-3" />
+                      <span>Note sealed</span>
+                    </span>
+                  ) : (
+                    <span className="text-[11px] text-stone-400 dark:text-stone-500 font-medium">
+                      Click to read note
+                    </span>
+                  )}
                 </div>
               </div>
             </motion.div>
@@ -933,9 +958,16 @@ export const MemoryGallery: React.FC = () => {
                   {photos[selectedPhotoIndex].caption}
                 </h3>
 
-                <p className="mt-3 text-stone-700 dark:text-stone-200 text-sm sm:text-base font-['Caveat',cursive] text-xl leading-relaxed bg-amber-50/60 dark:bg-stone-900/80 p-4 rounded-xl border border-amber-200/60 dark:border-amber-500/30">
-                  "{photos[selectedPhotoIndex].note}"
-                </p>
+                {SCRAPBOOK_NOTES_LOCKED ? (
+                  <div className="mt-3 flex items-center gap-2.5 text-amber-800 dark:text-amber-200 text-xs sm:text-sm font-semibold bg-amber-50/80 dark:bg-amber-950/40 p-4 rounded-xl border border-amber-200 dark:border-amber-500/30">
+                    <Lock className="w-4 h-4 text-amber-500 shrink-0" />
+                    <span>The story note inside is sealed until Samyuktha's birthday reveal!</span>
+                  </div>
+                ) : (
+                  <p className="mt-3 text-stone-700 dark:text-stone-200 text-sm sm:text-base font-['Caveat',cursive] text-xl leading-relaxed bg-amber-50/60 dark:bg-stone-900/80 p-4 rounded-xl border border-amber-200/60 dark:border-amber-500/30">
+                    "{photos[selectedPhotoIndex].note}"
+                  </p>
+                )}
 
                 <p className="text-right text-xs text-stone-400 dark:text-stone-500 mt-3 font-mono">
                   {photos[selectedPhotoIndex].date}

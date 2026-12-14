@@ -79,8 +79,9 @@ export interface BirthdayData {
   };
 }
 
-// Set to `false` when ready to let everyone open and read the sealed messages
+// Set to `false` when ready to let everyone open and read the sealed messages & scrapbook notes
 export const MESSAGES_LOCKED = true;
+export const SCRAPBOOK_NOTES_LOCKED = true;
 
 export const BIRTHDAY_DATA: BirthdayData = {
   recipient: {
