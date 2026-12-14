@@ -79,6 +79,9 @@ export interface BirthdayData {
   };
 }
 
+// Set to `false` when ready to let everyone open and read the sealed messages
+export const MESSAGES_LOCKED = true;
+
 export const BIRTHDAY_DATA: BirthdayData = {
   recipient: {
     name: "Samyuktha",

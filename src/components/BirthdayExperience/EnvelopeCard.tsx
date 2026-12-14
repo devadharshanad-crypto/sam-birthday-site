@@ -1,11 +1,12 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Mail, Trash2, Heart } from 'lucide-react';
+import { Mail, Trash2, Heart, Lock } from 'lucide-react';
 import type { FriendMessage } from '../../config/birthdayData';
 
 interface EnvelopeCardProps {
   friend: FriendMessage;
   likesCount?: number;
+  isLocked?: boolean;
   onOpen: () => void;
   onLike?: (id: string, e: React.MouseEvent) => void;
   onDelete?: (id: string) => void;
@@ -15,6 +16,7 @@ interface EnvelopeCardProps {
 export const EnvelopeCard: React.FC<EnvelopeCardProps> = ({
   friend,
   likesCount = 0,
+  isLocked = false,
   onOpen,
   onLike,
   onDelete,
@@ -64,7 +66,8 @@ export const EnvelopeCard: React.FC<EnvelopeCardProps> = ({
         <div className="relative z-10">
           <div className="flex items-center gap-1.5">
             <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-800 bg-rose-100/90 px-2 py-0.5 rounded-full border border-rose-300 animate-pulse">
-              <Mail className="w-3 h-3" /> Sealed Secret
+              {isLocked ? <Lock className="w-3 h-3" /> : <Mail className="w-3 h-3" />}
+              <span>{isLocked ? 'Sealed & Locked' : 'Sealed Secret'}</span>
             </span>
           </div>
           {friend.relationship ? (
@@ -114,7 +117,14 @@ export const EnvelopeCard: React.FC<EnvelopeCardProps> = ({
           </motion.div>
 
           <span className="text-xs font-semibold text-stone-600 group-hover:text-stone-950 flex items-center gap-1">
-            Tap to open
+            {isLocked ? (
+              <>
+                <Lock className="w-3 h-3 text-rose-600" />
+                <span>Sealed</span>
+              </>
+            ) : (
+              'Tap to open'
+            )}
           </span>
         </div>
       </div>

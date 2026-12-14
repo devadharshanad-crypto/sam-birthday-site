@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Sparkles, X, Heart, HeartHandshake, Plus, Send, RotateCcw, Loader2 } from 'lucide-react';
-import { BIRTHDAY_DATA } from '../../config/birthdayData';
+import { Mail, Sparkles, X, Heart, HeartHandshake, Plus, Send, RotateCcw, Loader2, Lock } from 'lucide-react';
+import { BIRTHDAY_DATA, MESSAGES_LOCKED } from '../../config/birthdayData';
 import type { FriendMessage } from '../../config/birthdayData';
 import { EnvelopeCard } from './EnvelopeCard';
 import { soundEffects } from '../../utils/soundEffects';
@@ -86,7 +86,7 @@ const formatMessageDate = (isoDate?: string): string => {
   return parsed.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 };
 
-const mapSupabaseMessageToFriend = (row: SupabaseMessageRow): FriendMessage => {
+const mapSupabaseMessageToFriend = (row: Partial<SupabaseMessageRow> & Pick<SupabaseMessageRow, 'id' | 'sender_name' | 'envelope_style' | 'likes' | 'created_at'>): FriendMessage => {
   const matchedTheme =
     ENVELOPE_THEMES.find((t) => t.name === row.envelope_style) || ENVELOPE_THEMES[0];
 
@@ -95,7 +95,7 @@ const mapSupabaseMessageToFriend = (row: SupabaseMessageRow): FriendMessage => {
     senderName: row.sender_name,
     relationship: '',
     previewHint: 'Birthday message inside ✨',
-    message: row.message_text,
+    message: row.message_text || '',
     envelopeColor: matchedTheme.color,
     signature: `— ${row.sender_name}`,
     date: formatMessageDate(row.created_at),
@@ -115,8 +115,10 @@ export const BirthdayMessageGallery: React.FC = () => {
   const [likes, setLikes] = useState<Record<string, number>>({});
   const [isLoadingCloud, setIsLoadingCloud] = useState<boolean>(Boolean(supabase));
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [sealedNotice, setSealedNotice] = useState<string | null>(null);
   const cloudMessageIdsRef = useRef<Set<string>>(new Set());
   const deletingIdsRef = useRef<Set<string>>(new Set());
+  const noticeTimerRef = useRef<number | null>(null);
 
   // Modal State for Adding a New Message
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -136,8 +138,13 @@ export const BirthdayMessageGallery: React.FC = () => {
 
     try {
       setIsLoadingCloud(true);
+      // When MESSAGES_LOCKED is true, omit `message_text` so locked messages stay private until unlocked
+      const selectColumns = MESSAGES_LOCKED
+        ? 'id, sender_name, envelope_style, likes, created_at'
+        : '*';
+
       const [messagesRes, hiddenIds] = await Promise.all([
-        supabase.from('messages').select('*').order('created_at', { ascending: false }),
+        supabase.from('messages').select(selectColumns).order('created_at', { ascending: false }),
         includeHiddenDefaults
           ? Promise.resolve(new Set<string>())
           : fetchDeletedDefaultIds('message', HIDDEN_DEFAULT_MESSAGES_KEY),
@@ -148,7 +155,7 @@ export const BirthdayMessageGallery: React.FC = () => {
         return;
       }
 
-      const rows = (messagesRes.data || []) as SupabaseMessageRow[];
+      const rows = (messagesRes.data || []) as unknown as SupabaseMessageRow[];
       cloudMessageIdsRef.current = new Set(rows.map((r) => r.id));
 
       const visibleDefaults = BIRTHDAY_DATA.messagesSection.friends.filter(
@@ -175,7 +182,25 @@ export const BirthdayMessageGallery: React.FC = () => {
     fetchMessagesFromSupabase();
   }, []);
 
+  const showSealedNotice = (text: string) => {
+    setSealedNotice(text);
+    if (noticeTimerRef.current) {
+      window.clearTimeout(noticeTimerRef.current);
+    }
+    noticeTimerRef.current = window.setTimeout(() => {
+      setSealedNotice(null);
+    }, 3500);
+  };
+
   const handleOpenEnvelope = (friend: FriendMessage) => {
+    if (MESSAGES_LOCKED) {
+      soundEffects.playPointSound();
+      showSealedNotice(
+        `🔒 ${friend.senderName}'s message is sealed and locked until Sam's birthday reveal!`
+      );
+      return;
+    }
+
     setActiveMessage(friend);
 
     // Sound and heart burst
@@ -272,6 +297,10 @@ export const BirthdayMessageGallery: React.FC = () => {
 
     try {
       setIsSubmitting(true);
+      const selectColumns = MESSAGES_LOCKED
+        ? 'id, sender_name, envelope_style, likes, created_at'
+        : '*';
+
       const { data: insertedRow, error } = await supabase
         .from('messages')
         .insert({
@@ -280,14 +309,14 @@ export const BirthdayMessageGallery: React.FC = () => {
           message_text: messageText.trim(),
           likes: 0,
         })
-        .select()
+        .select(selectColumns)
         .single();
 
       if (error) {
         throw new Error(`Could not save message: ${error.message}`);
       }
 
-      const savedRow = insertedRow as SupabaseMessageRow;
+      const savedRow = insertedRow as unknown as SupabaseMessageRow;
       cloudMessageIdsRef.current.add(savedRow.id);
 
       const newLetter = mapSupabaseMessageToFriend(savedRow);
@@ -298,6 +327,9 @@ export const BirthdayMessageGallery: React.FC = () => {
       setMessageText('');
       soundEffects.playEnvelopeOpenSound();
       fireGrandBirthdayConfetti();
+      if (MESSAGES_LOCKED) {
+        showSealedNotice('🔒 Your message has been sealed & locked for Samyuktha!');
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Something went wrong saving your message.';
       alert(msg);
@@ -318,7 +350,9 @@ export const BirthdayMessageGallery: React.FC = () => {
           {BIRTHDAY_DATA.messagesSection.heading}
         </h2>
         <p className="mt-3 text-stone-600 dark:text-stone-200 text-sm sm:text-base leading-relaxed font-normal">
-          {BIRTHDAY_DATA.messagesSection.subheading}
+          {MESSAGES_LOCKED
+            ? "Personal birthday messages from friends celebrating Sam. All envelopes are sealed & locked until Samyuktha's birthday!"
+            : BIRTHDAY_DATA.messagesSection.subheading}
         </p>
 
         {/* Action Controls: Add Message & Counter */}
@@ -337,6 +371,8 @@ export const BirthdayMessageGallery: React.FC = () => {
           <div className="inline-flex items-center gap-2 bg-white/90 dark:bg-stone-900/90 backdrop-blur-md px-5 py-2 rounded-full border border-stone-200 dark:border-stone-800 shadow-xs">
             {isLoadingCloud ? (
               <Loader2 className="w-4 h-4 animate-spin text-rose-500" />
+            ) : MESSAGES_LOCKED ? (
+              <Lock className="w-4 h-4 text-rose-500" />
             ) : (
               <HeartHandshake className="w-4 h-4 text-rose-500" />
             )}
@@ -345,6 +381,20 @@ export const BirthdayMessageGallery: React.FC = () => {
             </span>
           </div>
         </div>
+
+        {/* Sealed Lock Toast Notice */}
+        <AnimatePresence>
+          {sealedNotice && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-rose-950/90 text-rose-100 border border-rose-500/40 text-xs sm:text-sm font-semibold shadow-lg"
+            >
+              <span>{sealedNotice}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Empty State when all messages are deleted */}
@@ -380,6 +430,7 @@ export const BirthdayMessageGallery: React.FC = () => {
               key={friend.id}
               friend={friend}
               likesCount={likes[friend.id] || 0}
+              isLocked={MESSAGES_LOCKED}
               onOpen={() => handleOpenEnvelope(friend)}
               onLike={handleLikeMessage}
               onDelete={handleDeleteLetter}
@@ -520,7 +571,7 @@ export const BirthdayMessageGallery: React.FC = () => {
           UNFOLDING LETTER MODAL
           ========================================================================= */}
       <AnimatePresence>
-        {activeMessage && (
+        {!MESSAGES_LOCKED && activeMessage && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
