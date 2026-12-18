@@ -86,7 +86,7 @@ const formatMessageDate = (isoDate?: string): string => {
   return parsed.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 };
 
-const mapSupabaseMessageToFriend = (row: Partial<SupabaseMessageRow> & Pick<SupabaseMessageRow, 'id' | 'sender_name' | 'envelope_style' | 'likes' | 'created_at'>): FriendMessage => {
+const mapSupabaseMessageToFriend = (row: Partial<SupabaseMessageRow> & Pick<SupabaseMessageRow, 'id' | 'sender_name' | 'envelope_style' | 'created_at'>): FriendMessage => {
   const matchedTheme =
     ENVELOPE_THEMES.find((t) => t.name === row.envelope_style) || ENVELOPE_THEMES[0];
 
@@ -112,7 +112,6 @@ export const BirthdayMessageGallery: React.FC = () => {
     const hidden = new Set(getLocalHiddenIds(HIDDEN_DEFAULT_MESSAGES_KEY));
     return BIRTHDAY_DATA.messagesSection.friends.filter((f) => !hidden.has(f.id));
   });
-  const [likes, setLikes] = useState<Record<string, number>>({});
   const [isLoadingCloud, setIsLoadingCloud] = useState<boolean>(Boolean(supabase));
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [sealedNotice, setSealedNotice] = useState<string | null>(null);
@@ -140,7 +139,7 @@ export const BirthdayMessageGallery: React.FC = () => {
       setIsLoadingCloud(true);
       // When MESSAGES_LOCKED is true, omit `message_text` so locked messages stay private until unlocked
       const selectColumns = MESSAGES_LOCKED
-        ? 'id, sender_name, envelope_style, likes, created_at'
+        ? 'id, sender_name, envelope_style, created_at'
         : '*';
 
       const [messagesRes, hiddenIds] = await Promise.all([
@@ -163,14 +162,6 @@ export const BirthdayMessageGallery: React.FC = () => {
       );
       const cloudMessages = rows.map(mapSupabaseMessageToFriend);
       setFriends([...cloudMessages, ...visibleDefaults]);
-
-      setLikes((prev) => {
-        const merged = { ...prev };
-        rows.forEach((row) => {
-          merged[row.id] = row.likes ?? 0;
-        });
-        return merged;
-      });
     } catch (err) {
       console.error('Failed to load messages:', err);
     } finally {
@@ -210,26 +201,6 @@ export const BirthdayMessageGallery: React.FC = () => {
 
   const handleClose = () => {
     setActiveMessage(null);
-  };
-
-  const handleLikeMessage = async (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    const nextLikes = (likes[id] || 0) + 1;
-    setLikes((prev) => ({ ...prev, [id]: nextLikes }));
-    soundEffects.playConfettiPop();
-    const rect = (e.target as HTMLElement).getBoundingClientRect();
-    fireHeartBurst(rect.left / window.innerWidth, rect.top / window.innerHeight);
-
-    if (supabase && cloudMessageIdsRef.current.has(id)) {
-      const { error } = await supabase
-        .from('messages')
-        .update({ likes: nextLikes })
-        .eq('id', id);
-
-      if (error) {
-        console.error('Failed to update message likes:', error.message);
-      }
-    }
   };
 
   const handleDeleteLetter = async (id: string) => {
@@ -298,7 +269,7 @@ export const BirthdayMessageGallery: React.FC = () => {
     try {
       setIsSubmitting(true);
       const selectColumns = MESSAGES_LOCKED
-        ? 'id, sender_name, envelope_style, likes, created_at'
+        ? 'id, sender_name, envelope_style, created_at'
         : '*';
 
       const { data: insertedRow, error } = await supabase
@@ -321,7 +292,6 @@ export const BirthdayMessageGallery: React.FC = () => {
 
       const newLetter = mapSupabaseMessageToFriend(savedRow);
       setFriends((prev) => [newLetter, ...prev]);
-      setLikes((prev) => ({ ...prev, [savedRow.id]: savedRow.likes ?? 0 }));
       setIsAddModalOpen(false);
       setSenderName('');
       setMessageText('');
@@ -429,10 +399,8 @@ export const BirthdayMessageGallery: React.FC = () => {
             <EnvelopeCard
               key={friend.id}
               friend={friend}
-              likesCount={likes[friend.id] || 0}
               isLocked={MESSAGES_LOCKED}
               onOpen={() => handleOpenEnvelope(friend)}
-              onLike={handleLikeMessage}
               onDelete={handleDeleteLetter}
               index={index}
             />
@@ -638,16 +606,12 @@ export const BirthdayMessageGallery: React.FC = () => {
                   </p>
                 </div>
 
-                {/* Sign-off & Like Button & Signature */}
+                {/* Sign-off & Signature */}
                 <div className="mt-8 pt-4 border-t border-amber-900/10 flex items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={(e) => handleLikeMessage(activeMessage.id, e)}
-                    className="flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 transition-all cursor-pointer active:scale-95 shadow-xs"
-                  >
+                  <div className="flex items-center gap-1.5 text-xs text-rose-700 font-semibold">
                     <Heart className="w-4 h-4 fill-rose-500 text-rose-500" />
-                    <span>{likes[activeMessage.id] || 0} Loves</span>
-                  </button>
+                    <span>Sent with endless love</span>
+                  </div>
 
                   <p className="font-['Caveat',cursive] text-2xl sm:text-3xl font-bold text-amber-900">
                     {activeMessage.signature}

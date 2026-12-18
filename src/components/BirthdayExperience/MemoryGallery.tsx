@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sparkles,
   X,
-  Heart,
   MapPin,
   Calendar,
   ChevronLeft,
@@ -22,7 +21,7 @@ import {
 import { BIRTHDAY_DATA, SCRAPBOOK_NOTES_LOCKED } from '../../config/birthdayData';
 import type { BirthdayPhoto } from '../../config/birthdayData';
 import { soundEffects } from '../../utils/soundEffects';
-import { firePaperTearParticles, fireGrandBirthdayConfetti } from '../../utils/confetti';
+import { fireGrandBirthdayConfetti } from '../../utils/confetti';
 import {
   supabase,
   SCRAPBOOK_BUCKET,
@@ -119,7 +118,7 @@ const mapSupabaseMemoryToPhoto = (
   row: Partial<SupabaseMemoryRow> &
     Pick<
       SupabaseMemoryRow,
-      'id' | 'title' | 'sender_name' | 'location' | 'tape_color' | 'image_url' | 'likes' | 'created_at'
+      'id' | 'title' | 'sender_name' | 'location' | 'tape_color' | 'image_url' | 'created_at'
     >
 ): BirthdayPhoto => ({
   id: row.id,
@@ -144,11 +143,6 @@ export const MemoryGallery: React.FC = () => {
   const cloudMemoryIdsRef = useRef<Set<string>>(new Set());
   const deletingIdsRef = useRef<Set<string>>(new Set());
 
-  // Likes counter per photo (cloud rows backed by Supabase)
-  const [likes, setLikes] = useState<Record<string, number>>({
-    'img-1': 0,
-  });
-
   // Load shared memories & deleted default IDs from Supabase
   const fetchMemoriesFromSupabase = async (includeHiddenDefaults = false) => {
     if (!supabase) {
@@ -162,7 +156,7 @@ export const MemoryGallery: React.FC = () => {
       setIsLoadingCloud(true);
       // When SCRAPBOOK_NOTES_LOCKED is true, omit `story` so inside memory notes stay sealed until reveal
       const selectColumns = SCRAPBOOK_NOTES_LOCKED
-        ? 'id, title, sender_name, location, tape_color, image_url, likes, created_at'
+        ? 'id, title, sender_name, location, tape_color, image_url, created_at'
         : '*';
 
       const [memoriesRes, hiddenIds] = await Promise.all([
@@ -183,14 +177,6 @@ export const MemoryGallery: React.FC = () => {
       const visibleDefaults = BIRTHDAY_DATA.gallery.photos.filter((p) => !hiddenIds.has(p.id));
       const cloudPhotos = rows.map(mapSupabaseMemoryToPhoto);
       setPhotos([...cloudPhotos, ...visibleDefaults]);
-
-      setLikes((prev) => {
-        const merged = { ...prev };
-        rows.forEach((row) => {
-          merged[row.id] = row.likes ?? 0;
-        });
-        return merged;
-      });
     } catch (err) {
       console.error('Failed to load memories:', err);
     } finally {
@@ -226,26 +212,6 @@ export const MemoryGallery: React.FC = () => {
 
   const handleClose = () => {
     setSelectedPhotoIndex(null);
-  };
-
-  const handleLike = async (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    const nextLikes = (likes[id] || 0) + 1;
-    setLikes((prev) => ({ ...prev, [id]: nextLikes }));
-    soundEffects.playConfettiPop();
-    const rect = (e.target as HTMLElement).getBoundingClientRect();
-    firePaperTearParticles(rect.left / window.innerWidth, rect.top / window.innerHeight);
-
-    if (supabase && cloudMemoryIdsRef.current.has(id)) {
-      const { error } = await supabase
-        .from('memories')
-        .update({ likes: nextLikes })
-        .eq('id', id);
-
-      if (error) {
-        console.error('Failed to update memory likes:', error.message);
-      }
-    }
   };
 
   const handleNext = (e: React.MouseEvent) => {
@@ -396,7 +362,7 @@ export const MemoryGallery: React.FC = () => {
       }
 
       const selectColumns = SCRAPBOOK_NOTES_LOCKED
-        ? 'id, title, sender_name, location, tape_color, image_url, likes, created_at'
+        ? 'id, title, sender_name, location, tape_color, image_url, created_at'
         : '*';
 
       const { data: insertedRow, error: insertError } = await supabase
@@ -422,7 +388,6 @@ export const MemoryGallery: React.FC = () => {
 
       const newMemory = mapSupabaseMemoryToPhoto(savedRow);
       setPhotos((prev) => [newMemory, ...prev]);
-      setLikes((prev) => ({ ...prev, [savedRow.id]: savedRow.likes ?? 0 }));
       setIsAddModalOpen(false);
 
       // Reset Form
@@ -593,15 +558,8 @@ export const MemoryGallery: React.FC = () => {
                   </span>
                 </div>
 
-                {/* Heart reaction button */}
-                <div className="flex items-center justify-between pt-2">
-                  <button
-                    onClick={(e) => handleLike(photo.id, e)}
-                    className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/80 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60 transition-all active:scale-95 cursor-pointer"
-                  >
-                    <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500" />
-                    <span>{likes[photo.id] || 0}</span>
-                  </button>
+                {/* Note status */}
+                <div className="flex items-center justify-end pt-2">
                   {SCRAPBOOK_NOTES_LOCKED ? (
                     <span className="inline-flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400 font-semibold">
                       <Lock className="w-3 h-3" />
@@ -945,13 +903,6 @@ export const MemoryGallery: React.FC = () => {
                   <span className="font-mono text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-3 py-1 rounded-md border border-amber-200 dark:border-amber-500/40">
                     {photos[selectedPhotoIndex].placeholderName} • {photos[selectedPhotoIndex].location}
                   </span>
-                  <button
-                    onClick={(e) => handleLike(photos[selectedPhotoIndex].id, e)}
-                    className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60 hover:bg-rose-100 dark:hover:bg-rose-900/80 transition-all cursor-pointer"
-                  >
-                    <Heart className="w-4 h-4 fill-rose-500 text-rose-500" />
-                    <span>{likes[photos[selectedPhotoIndex].id] || 0} Likes</span>
-                  </button>
                 </div>
 
                 <h3 className="font-['Playfair_Display',serif] text-xl sm:text-2xl font-bold text-stone-900 dark:text-white">
