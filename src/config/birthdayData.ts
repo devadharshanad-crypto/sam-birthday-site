@@ -80,8 +80,8 @@ export interface BirthdayData {
 }
 
 // Set to `false` when ready to let everyone open and read the sealed messages & scrapbook notes
-export const MESSAGES_LOCKED = true;
-export const SCRAPBOOK_NOTES_LOCKED = true;
+export const MESSAGES_LOCKED = false;
+export const SCRAPBOOK_NOTES_LOCKED = false;
 
 export const BIRTHDAY_DATA: BirthdayData = {
   recipient: {
