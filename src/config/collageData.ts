@@ -3,7 +3,7 @@
  * 10 x 10 PHOTO COLLAGE CONFIGURATION (EXACTLY 100 PHOTOGRAPHS)
  * ============================================================================
  *
- * Uses Samyuktha's real photographs stored in public/sam-collage/ and /den.jpg.
+ * Uses all 50 photographs from Sam folder + /den.jpg across the 10x10 mosaic.
  * ============================================================================
  */
 
@@ -112,7 +112,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 11,
     "row": 2,
     "col": 1,
-    "url": "/sam-collage/sam-04.jpg",
+    "url": "/sam-collage/sam-07.jpg",
     "title": "Star of the Day",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -121,7 +121,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 12,
     "row": 2,
     "col": 2,
-    "url": "/sam-collage/sam-05.jpg",
+    "url": "/sam-collage/sam-08.jpg",
     "title": "Happy Vibes",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -130,7 +130,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 13,
     "row": 2,
     "col": 3,
-    "url": "/sam-collage/sam-06.jpg",
+    "url": "/sam-collage/sam-09.jpg",
     "title": "Sparkling Eyes",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "celebration"
@@ -139,7 +139,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 14,
     "row": 2,
     "col": 4,
-    "url": "/sam-collage/sam-07.jpg",
+    "url": "/sam-collage/sam-10.jpg",
     "title": "Cherished Snapshot",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "friends"
@@ -148,7 +148,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 15,
     "row": 2,
     "col": 5,
-    "url": "/sam-collage/sam-08.jpg",
+    "url": "/sam-collage/sam-11.jpg",
     "title": "Brightest Smile",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -157,7 +157,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 16,
     "row": 2,
     "col": 6,
-    "url": "/sam-collage/sam-09.jpg",
+    "url": "/sam-collage/sam-12.jpg",
     "title": "Endless Magic",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -166,7 +166,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 17,
     "row": 2,
     "col": 7,
-    "url": "/sam-collage/sam-10.jpg",
+    "url": "/sam-collage/sam-13.jpg",
     "title": "Best Chapter",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "celebration"
@@ -175,7 +175,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 18,
     "row": 2,
     "col": 8,
-    "url": "/sam-collage/sam-11.jpg",
+    "url": "/sam-collage/sam-14.jpg",
     "title": "Forever Young",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -184,7 +184,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 19,
     "row": 2,
     "col": 9,
-    "url": "/sam-collage/sam-12.jpg",
+    "url": "/sam-collage/sam-15.jpg",
     "title": "Dreamy Frame",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -193,7 +193,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 20,
     "row": 2,
     "col": 10,
-    "url": "/sam-collage/sam-13.jpg",
+    "url": "/sam-collage/sam-16.jpg",
     "title": "Joyful Spirit",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -202,7 +202,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 21,
     "row": 3,
     "col": 1,
-    "url": "/sam-collage/sam-08.jpg",
+    "url": "/sam-collage/sam-14.jpg",
     "title": "Royal Grace",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "celebration"
@@ -211,7 +211,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 22,
     "row": 3,
     "col": 2,
-    "url": "/sam-collage/sam-09.jpg",
+    "url": "/sam-collage/sam-15.jpg",
     "title": "Golden Smile",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "friends"
@@ -220,7 +220,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 23,
     "row": 3,
     "col": 3,
-    "url": "/sam-collage/sam-10.jpg",
+    "url": "/sam-collage/sam-16.jpg",
     "title": "Sweet Memories",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -229,7 +229,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 24,
     "row": 3,
     "col": 4,
-    "url": "/sam-collage/sam-11.jpg",
+    "url": "/sam-collage/sam-17.jpg",
     "title": "Pure Radiance",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -238,7 +238,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 25,
     "row": 3,
     "col": 5,
-    "url": "/sam-collage/sam-12.jpg",
+    "url": "/sam-collage/sam-18.jpg",
     "title": "Timeless Joy",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "celebration"
@@ -247,7 +247,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 26,
     "row": 3,
     "col": 6,
-    "url": "/sam-collage/sam-13.jpg",
+    "url": "/sam-collage/sam-19.jpg",
     "title": "Birthday Glow",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "friends"
@@ -256,7 +256,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 27,
     "row": 3,
     "col": 7,
-    "url": "/sam-collage/sam-14.jpg",
+    "url": "/sam-collage/sam-20.jpg",
     "title": "Unforgettable Day",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -265,7 +265,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 28,
     "row": 3,
     "col": 8,
-    "url": "/sam-collage/sam-15.jpg",
+    "url": "/sam-collage/sam-21.jpg",
     "title": "Candid Laughter",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -274,7 +274,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 29,
     "row": 3,
     "col": 9,
-    "url": "/sam-collage/sam-16.jpg",
+    "url": "/sam-collage/sam-22.jpg",
     "title": "Warm Sunshine",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "celebration"
@@ -283,7 +283,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 30,
     "row": 3,
     "col": 10,
-    "url": "/sam-collage/sam-17.jpg",
+    "url": "/sam-collage/sam-23.jpg",
     "title": "Precious Moment",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "friends"
@@ -292,7 +292,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 31,
     "row": 4,
     "col": 1,
-    "url": "/sam-collage/sam-12.jpg",
+    "url": "/sam-collage/sam-21.jpg",
     "title": "Star of the Day",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -301,7 +301,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 32,
     "row": 4,
     "col": 2,
-    "url": "/sam-collage/sam-13.jpg",
+    "url": "/sam-collage/sam-22.jpg",
     "title": "Happy Vibes",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -310,7 +310,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 33,
     "row": 4,
     "col": 3,
-    "url": "/sam-collage/sam-14.jpg",
+    "url": "/sam-collage/sam-23.jpg",
     "title": "Sparkling Eyes",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "celebration"
@@ -319,7 +319,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 34,
     "row": 4,
     "col": 4,
-    "url": "/sam-collage/sam-15.jpg",
+    "url": "/sam-collage/sam-24.jpg",
     "title": "Cherished Snapshot",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "friends"
@@ -328,7 +328,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 35,
     "row": 4,
     "col": 5,
-    "url": "/sam-collage/sam-16.jpg",
+    "url": "/sam-collage/sam-25.jpg",
     "title": "Brightest Smile",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -337,7 +337,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 36,
     "row": 4,
     "col": 6,
-    "url": "/sam-collage/sam-17.jpg",
+    "url": "/sam-collage/sam-26.jpg",
     "title": "Endless Magic",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -346,7 +346,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 37,
     "row": 4,
     "col": 7,
-    "url": "/sam-collage/sam-18.jpg",
+    "url": "/sam-collage/sam-27.jpg",
     "title": "Best Chapter",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "celebration"
@@ -355,7 +355,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 38,
     "row": 4,
     "col": 8,
-    "url": "/sam-collage/sam-19.jpg",
+    "url": "/sam-collage/sam-28.jpg",
     "title": "Forever Young",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "friends"
@@ -364,7 +364,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 39,
     "row": 4,
     "col": 9,
-    "url": "/sam-collage/sam-20.jpg",
+    "url": "/sam-collage/sam-29.jpg",
     "title": "Dreamy Frame",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -373,7 +373,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 40,
     "row": 4,
     "col": 10,
-    "url": "/sam-collage/sam-21.jpg",
+    "url": "/sam-collage/sam-30.jpg",
     "title": "Joyful Spirit",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -382,7 +382,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 41,
     "row": 5,
     "col": 1,
-    "url": "/sam-collage/sam-16.jpg",
+    "url": "/sam-collage/sam-28.jpg",
     "title": "Royal Grace",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "celebration"
@@ -391,7 +391,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 42,
     "row": 5,
     "col": 2,
-    "url": "/sam-collage/sam-17.jpg",
+    "url": "/sam-collage/sam-29.jpg",
     "title": "Golden Smile",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "friends"
@@ -400,7 +400,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 43,
     "row": 5,
     "col": 3,
-    "url": "/sam-collage/sam-18.jpg",
+    "url": "/sam-collage/sam-30.jpg",
     "title": "Sweet Memories",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -409,7 +409,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 44,
     "row": 5,
     "col": 4,
-    "url": "/sam-collage/sam-19.jpg",
+    "url": "/sam-collage/sam-31.jpg",
     "title": "Pure Radiance",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -418,7 +418,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 45,
     "row": 5,
     "col": 5,
-    "url": "/sam-collage/sam-20.jpg",
+    "url": "/sam-collage/sam-32.jpg",
     "title": "Timeless Joy",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -427,7 +427,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 46,
     "row": 5,
     "col": 6,
-    "url": "/sam-collage/sam-21.jpg",
+    "url": "/sam-collage/sam-33.jpg",
     "title": "Birthday Glow",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "friends"
@@ -436,7 +436,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 47,
     "row": 5,
     "col": 7,
-    "url": "/sam-collage/sam-22.jpg",
+    "url": "/sam-collage/sam-34.jpg",
     "title": "Unforgettable Day",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -445,7 +445,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 48,
     "row": 5,
     "col": 8,
-    "url": "/sam-collage/sam-23.jpg",
+    "url": "/sam-collage/sam-35.jpg",
     "title": "Candid Laughter",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -454,7 +454,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 49,
     "row": 5,
     "col": 9,
-    "url": "/sam-collage/sam-24.jpg",
+    "url": "/sam-collage/sam-36.jpg",
     "title": "Warm Sunshine",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "celebration"
@@ -463,7 +463,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 50,
     "row": 5,
     "col": 10,
-    "url": "/sam-collage/sam-25.jpg",
+    "url": "/sam-collage/sam-37.jpg",
     "title": "Precious Moment",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "friends"
@@ -472,7 +472,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 51,
     "row": 6,
     "col": 1,
-    "url": "/sam-collage/sam-20.jpg",
+    "url": "/sam-collage/sam-35.jpg",
     "title": "Star of the Day",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -481,7 +481,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 52,
     "row": 6,
     "col": 2,
-    "url": "/sam-collage/sam-21.jpg",
+    "url": "/sam-collage/sam-36.jpg",
     "title": "Happy Vibes",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -490,7 +490,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 53,
     "row": 6,
     "col": 3,
-    "url": "/sam-collage/sam-22.jpg",
+    "url": "/sam-collage/sam-37.jpg",
     "title": "Sparkling Eyes",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "celebration"
@@ -499,7 +499,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 54,
     "row": 6,
     "col": 4,
-    "url": "/sam-collage/sam-23.jpg",
+    "url": "/sam-collage/sam-38.jpg",
     "title": "Cherished Snapshot",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -508,7 +508,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 55,
     "row": 6,
     "col": 5,
-    "url": "/sam-collage/sam-24.jpg",
+    "url": "/sam-collage/sam-39.jpg",
     "title": "Brightest Smile",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -517,7 +517,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 56,
     "row": 6,
     "col": 6,
-    "url": "/sam-collage/sam-25.jpg",
+    "url": "/sam-collage/sam-40.jpg",
     "title": "Endless Magic",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -526,7 +526,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 57,
     "row": 6,
     "col": 7,
-    "url": "/sam-collage/sam-26.jpg",
+    "url": "/sam-collage/sam-41.jpg",
     "title": "Best Chapter",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "celebration"
@@ -535,7 +535,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 58,
     "row": 6,
     "col": 8,
-    "url": "/sam-collage/sam-27.jpg",
+    "url": "/sam-collage/sam-42.jpg",
     "title": "Forever Young",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "friends"
@@ -544,7 +544,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 59,
     "row": 6,
     "col": 9,
-    "url": "/sam-collage/sam-28.jpg",
+    "url": "/sam-collage/sam-43.jpg",
     "title": "Dreamy Frame",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -553,7 +553,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 60,
     "row": 6,
     "col": 10,
-    "url": "/sam-collage/sam-29.jpg",
+    "url": "/sam-collage/sam-44.jpg",
     "title": "Joyful Spirit",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -562,7 +562,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 61,
     "row": 7,
     "col": 1,
-    "url": "/sam-collage/sam-24.jpg",
+    "url": "/sam-collage/sam-42.jpg",
     "title": "Royal Grace",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "celebration"
@@ -571,7 +571,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 62,
     "row": 7,
     "col": 2,
-    "url": "/sam-collage/sam-25.jpg",
+    "url": "/sam-collage/sam-43.jpg",
     "title": "Golden Smile",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "friends"
@@ -580,7 +580,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 63,
     "row": 7,
     "col": 3,
-    "url": "/sam-collage/sam-26.jpg",
+    "url": "/sam-collage/sam-44.jpg",
     "title": "Sweet Memories",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -589,7 +589,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 64,
     "row": 7,
     "col": 4,
-    "url": "/sam-collage/sam-27.jpg",
+    "url": "/sam-collage/sam-45.jpg",
     "title": "Pure Radiance",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -598,7 +598,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 65,
     "row": 7,
     "col": 5,
-    "url": "/sam-collage/sam-28.jpg",
+    "url": "/sam-collage/sam-46.jpg",
     "title": "Timeless Joy",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "celebration"
@@ -607,7 +607,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 66,
     "row": 7,
     "col": 6,
-    "url": "/sam-collage/sam-29.jpg",
+    "url": "/sam-collage/sam-47.jpg",
     "title": "Birthday Glow",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "friends"
@@ -616,7 +616,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 67,
     "row": 7,
     "col": 7,
-    "url": "/sam-collage/sam-30.jpg",
+    "url": "/sam-collage/sam-48.jpg",
     "title": "Unforgettable Day",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -625,7 +625,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 68,
     "row": 7,
     "col": 8,
-    "url": "/sam-collage/sam-31.jpg",
+    "url": "/sam-collage/sam-49.jpg",
     "title": "Candid Laughter",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -634,7 +634,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 69,
     "row": 7,
     "col": 9,
-    "url": "/sam-collage/sam-32.jpg",
+    "url": "/sam-collage/sam-50.jpg",
     "title": "Warm Sunshine",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "celebration"
@@ -643,16 +643,16 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 70,
     "row": 7,
     "col": 10,
-    "url": "/sam-collage/sam-33.jpg",
+    "url": "/den.jpg",
     "title": "Precious Moment",
-    "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
-    "tag": "friends"
+    "caption": "Samyuktha in her dazzling birthday glow! ✨",
+    "tag": "sam"
   },
   {
     "id": 71,
     "row": 8,
     "col": 1,
-    "url": "/sam-collage/sam-28.jpg",
+    "url": "/sam-collage/sam-49.jpg",
     "title": "Star of the Day",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -661,7 +661,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 72,
     "row": 8,
     "col": 2,
-    "url": "/sam-collage/sam-29.jpg",
+    "url": "/sam-collage/sam-50.jpg",
     "title": "Happy Vibes",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -670,16 +670,16 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 73,
     "row": 8,
     "col": 3,
-    "url": "/sam-collage/sam-30.jpg",
+    "url": "/den.jpg",
     "title": "Sparkling Eyes",
-    "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
-    "tag": "celebration"
+    "caption": "Samyuktha in her dazzling birthday glow! ✨",
+    "tag": "sam"
   },
   {
     "id": 74,
     "row": 8,
     "col": 4,
-    "url": "/sam-collage/sam-31.jpg",
+    "url": "/sam-collage/sam-01.jpg",
     "title": "Cherished Snapshot",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "friends"
@@ -688,7 +688,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 75,
     "row": 8,
     "col": 5,
-    "url": "/sam-collage/sam-32.jpg",
+    "url": "/sam-collage/sam-02.jpg",
     "title": "Brightest Smile",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -697,7 +697,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 76,
     "row": 8,
     "col": 6,
-    "url": "/sam-collage/sam-33.jpg",
+    "url": "/sam-collage/sam-03.jpg",
     "title": "Endless Magic",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -706,7 +706,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 77,
     "row": 8,
     "col": 7,
-    "url": "/sam-collage/sam-34.jpg",
+    "url": "/sam-collage/sam-04.jpg",
     "title": "Best Chapter",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "celebration"
@@ -715,16 +715,16 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 78,
     "row": 8,
     "col": 8,
-    "url": "/den.jpg",
+    "url": "/sam-collage/sam-05.jpg",
     "title": "Forever Young",
-    "caption": "Samyuktha in her dazzling birthday glow! ✨",
-    "tag": "sam"
+    "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
+    "tag": "friends"
   },
   {
     "id": 79,
     "row": 8,
     "col": 9,
-    "url": "/sam-collage/sam-01.jpg",
+    "url": "/sam-collage/sam-06.jpg",
     "title": "Dreamy Frame",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -733,7 +733,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 80,
     "row": 8,
     "col": 10,
-    "url": "/sam-collage/sam-02.jpg",
+    "url": "/sam-collage/sam-07.jpg",
     "title": "Joyful Spirit",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -742,7 +742,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 81,
     "row": 9,
     "col": 1,
-    "url": "/sam-collage/sam-32.jpg",
+    "url": "/sam-collage/sam-05.jpg",
     "title": "Royal Grace",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -751,7 +751,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 82,
     "row": 9,
     "col": 2,
-    "url": "/sam-collage/sam-33.jpg",
+    "url": "/sam-collage/sam-06.jpg",
     "title": "Golden Smile",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "friends"
@@ -760,7 +760,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 83,
     "row": 9,
     "col": 3,
-    "url": "/sam-collage/sam-34.jpg",
+    "url": "/sam-collage/sam-07.jpg",
     "title": "Sweet Memories",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -769,16 +769,16 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 84,
     "row": 9,
     "col": 4,
-    "url": "/den.jpg",
+    "url": "/sam-collage/sam-08.jpg",
     "title": "Pure Radiance",
-    "caption": "Samyuktha in her dazzling birthday glow! ✨",
+    "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
   },
   {
     "id": 85,
     "row": 9,
     "col": 5,
-    "url": "/sam-collage/sam-01.jpg",
+    "url": "/sam-collage/sam-09.jpg",
     "title": "Timeless Joy",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "celebration"
@@ -787,7 +787,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 86,
     "row": 9,
     "col": 6,
-    "url": "/sam-collage/sam-02.jpg",
+    "url": "/sam-collage/sam-10.jpg",
     "title": "Birthday Glow",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "friends"
@@ -796,7 +796,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 87,
     "row": 9,
     "col": 7,
-    "url": "/sam-collage/sam-03.jpg",
+    "url": "/sam-collage/sam-11.jpg",
     "title": "Unforgettable Day",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -805,7 +805,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 88,
     "row": 9,
     "col": 8,
-    "url": "/sam-collage/sam-04.jpg",
+    "url": "/sam-collage/sam-12.jpg",
     "title": "Candid Laughter",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -814,7 +814,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 89,
     "row": 9,
     "col": 9,
-    "url": "/sam-collage/sam-05.jpg",
+    "url": "/sam-collage/sam-13.jpg",
     "title": "Warm Sunshine",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "celebration"
@@ -823,7 +823,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 90,
     "row": 9,
     "col": 10,
-    "url": "/sam-collage/sam-06.jpg",
+    "url": "/sam-collage/sam-14.jpg",
     "title": "Precious Moment",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -832,7 +832,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 91,
     "row": 10,
     "col": 1,
-    "url": "/sam-collage/sam-01.jpg",
+    "url": "/sam-collage/sam-12.jpg",
     "title": "Star of the Day",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -841,7 +841,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 92,
     "row": 10,
     "col": 2,
-    "url": "/sam-collage/sam-02.jpg",
+    "url": "/sam-collage/sam-13.jpg",
     "title": "Happy Vibes",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -850,7 +850,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 93,
     "row": 10,
     "col": 3,
-    "url": "/sam-collage/sam-03.jpg",
+    "url": "/sam-collage/sam-14.jpg",
     "title": "Sparkling Eyes",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "celebration"
@@ -859,7 +859,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 94,
     "row": 10,
     "col": 4,
-    "url": "/sam-collage/sam-04.jpg",
+    "url": "/sam-collage/sam-15.jpg",
     "title": "Cherished Snapshot",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "friends"
@@ -868,7 +868,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 95,
     "row": 10,
     "col": 5,
-    "url": "/sam-collage/sam-05.jpg",
+    "url": "/sam-collage/sam-16.jpg",
     "title": "Brightest Smile",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "joy"
@@ -877,7 +877,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 96,
     "row": 10,
     "col": 6,
-    "url": "/sam-collage/sam-06.jpg",
+    "url": "/sam-collage/sam-17.jpg",
     "title": "Endless Magic",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -886,7 +886,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 97,
     "row": 10,
     "col": 7,
-    "url": "/sam-collage/sam-07.jpg",
+    "url": "/sam-collage/sam-18.jpg",
     "title": "Best Chapter",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "celebration"
@@ -895,7 +895,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 98,
     "row": 10,
     "col": 8,
-    "url": "/sam-collage/sam-08.jpg",
+    "url": "/sam-collage/sam-19.jpg",
     "title": "Forever Young",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "friends"
@@ -904,7 +904,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 99,
     "row": 10,
     "col": 9,
-    "url": "/sam-collage/sam-09.jpg",
+    "url": "/sam-collage/sam-20.jpg",
     "title": "Dreamy Frame",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
@@ -913,7 +913,7 @@ export const COLLAGE_PHOTOS: CollagePhoto[] = [
     "id": 100,
     "row": 10,
     "col": 10,
-    "url": "/sam-collage/sam-10.jpg",
+    "url": "/sam-collage/sam-21.jpg",
     "title": "Joyful Spirit",
     "caption": "A cherished snapshot celebrating Samyuktha and unforgettable memories together.",
     "tag": "sam"
