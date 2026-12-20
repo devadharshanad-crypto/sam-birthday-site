@@ -554,7 +554,7 @@ export const BirthdayMessageGallery: React.FC = () => {
               exit={{ scale: 0.8, y: 40, opacity: 0 }}
               transition={{ type: 'spring', damping: 22, stiffness: 220 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-xl w-full bg-[#fcf9f2] text-stone-900 rounded-3xl p-6 sm:p-10 shadow-2xl border-4 border-amber-200/90 overflow-hidden"
+              className="relative max-w-xl w-full max-h-[88vh] overflow-y-auto bg-[#fcf9f2] text-stone-900 rounded-3xl p-6 sm:p-10 shadow-2xl border-4 border-amber-200/90"
               style={{
                 backgroundImage: `radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.04) 0%, transparent 80%)`,
               }}
@@ -600,7 +600,7 @@ export const BirthdayMessageGallery: React.FC = () => {
                 </div>
 
                 {/* Handwritten Heartfelt Message Body */}
-                <div className="space-y-4 font-['Caveat',cursive] text-2xl sm:text-3xl text-stone-800 leading-relaxed sm:leading-loose">
+                <div className="space-y-4 font-['Caveat',cursive] text-2xl sm:text-3xl text-stone-800 leading-relaxed sm:leading-loose whitespace-pre-line">
                   <p>
                     "{activeMessage.message}"
                   </p>

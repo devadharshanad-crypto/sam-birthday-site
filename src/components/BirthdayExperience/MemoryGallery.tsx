@@ -851,7 +851,7 @@ export const MemoryGallery: React.FC = () => {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-3xl w-full bg-white dark:bg-[#181818] rounded-3xl overflow-hidden shadow-2xl border border-stone-200 dark:border-white/12 text-stone-900 dark:text-white"
+              className="relative max-w-3xl w-full max-h-[90vh] overflow-y-auto bg-white dark:bg-[#181818] rounded-3xl shadow-2xl border border-stone-200 dark:border-white/12 text-stone-900 dark:text-white"
             >
               {/* Close Button */}
               <button
@@ -915,7 +915,7 @@ export const MemoryGallery: React.FC = () => {
                     <span>The story note inside is sealed until Samyuktha's birthday reveal!</span>
                   </div>
                 ) : (
-                  <p className="mt-3 text-stone-700 dark:text-stone-200 text-sm sm:text-base font-['Caveat',cursive] text-xl leading-relaxed bg-amber-50/60 dark:bg-stone-900/80 p-4 rounded-xl border border-amber-200/60 dark:border-amber-500/30">
+                  <p className="mt-3 text-stone-700 dark:text-stone-200 text-sm sm:text-base font-['Caveat',cursive] text-xl leading-relaxed bg-amber-50/60 dark:bg-stone-900/80 p-4 rounded-xl border border-amber-200/60 dark:border-amber-500/30 whitespace-pre-line">
                     "{photos[selectedPhotoIndex].note}"
                   </p>
                 )}
